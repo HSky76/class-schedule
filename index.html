@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>운암고 시간표</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sub: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #3b82f6;
+      --accent-soft: #eff6ff;
+      --today-bg: rgba(59, 130, 246, 0.08);
+      --today-border: #3b82f6;
+      --tomorrow-bg: rgba(16, 185, 129, 0.08);
+      --tomorrow-border: #10b981;
+    }
+    [data-theme="sepia"] {
+      --bg-app: #f5f0e6;
+      --bg-card: #fbf8f1;
+      --bg-sub: #ede4d3;
+      --bg-hover: #e2d5be;
+      --text-main: #3d3122;
+      --text-muted: #7a6852;
+      --border-color: #dfd3be;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --today-bg: rgba(180, 83, 9, 0.09);
+      --today-border: #b45309;
+      --tomorrow-bg: rgba(21, 128, 61, 0.08);
+      --tomorrow-border: #15803d;
+    }
+    [data-theme="sage"] {
+      --bg-app: #eef3ef;
+      --bg-card: #f8fbf8;
+      --bg-sub: #dfe9e1;
+      --bg-hover: #cedccf;
+      --text-main: #1c2e22;
+      --text-muted: #526b5a;
+      --border-color: #cddbd0;
+      --accent: #15803d;
+      --accent-soft: #dcfce7;
+      --today-bg: rgba(21, 128, 61, 0.09);
+      --today-border: #15803d;
+      --tomorrow-bg: rgba(3, 105, 161, 0.08);
+      --tomorrow-border: #0369a1;
+    }
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #131c31;
+      --bg-sub: #1e293b;
+      --bg-hover: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #273449;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --today-bg: rgba(96, 165, 250, 0.12);
+      --today-border: #60a5fa;
+      --tomorrow-bg: rgba(52, 211, 153, 0.11);
+      --tomorrow-border: #34d399;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .theme-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+    }
+    .theme-sub {
+      background-color: var(--bg-sub);
+      border-color: var(--border-color);
+    }
+    .theme-border {
+      border-color: var(--border-color);
+    }
+    .theme-muted {
+      color: var(--text-muted);
+    }
+    .theme-hover:hover {
+      background-color: var(--bg-hover);
+    }
+
+    /* 듀얼 하이라이트 열 스타일 */
+    .col-today {
+      background-color: var(--today-bg);
+      box-shadow: inset 2px 0 0 var(--today-border), inset -2px 0 0 var(--today-border);
+    }
+    .col-today-head {
+      background-color: var(--today-bg);
+      border-top: 3px solid var(--today-border) !important;
+      box-shadow: inset 2px 0 0 var(--today-border), inset -2px 0 0 var(--today-border);
+    }
+    .col-tomorrow {
+      background-color: var(--tomorrow-bg);
+      box-shadow: inset 2px 0 0 var(--tomorrow-border), inset -2px 0 0 var(--tomorrow-border);
+    }
+    .col-tomorrow-head {
+      background-color: var(--tomorrow-bg);
+      border-top: 3px solid var(--tomorrow-border) !important;
+      box-shadow: inset 2px 0 0 var(--tomorrow-border), inset -2px 0 0 var(--tomorrow-border);
+    }
+
+    /* 현재 진행 중인 교시 펄스 */
+    @keyframes activePulse {
+      0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 4px 14px rgba(59, 130, 246, 0.25); }
+      50% { box-shadow: 0 0 0 3px var(--accent), 0 4px 20px rgba(59, 130, 246, 0.45); }
+    }
+    .current-period-cell {
+      animation: activePulse 2.4s infinite ease-in-out;
+      z-index: 10;
+    }
+
+    /* 스크롤바 커스텀 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .theme-card { box-shadow: none !important; border: 1px solid #ccc !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 스티키 헤더 -->
+  <header class="sticky top-0 z-30 theme-card border-b backdrop-blur-md bg-opacity-95 no-print">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 좌측 타이틀 및 동기화 배지 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold shadow-sm" style="background: linear-gradient(135deg, #2563eb, #0ea5e9);">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">운암고 시간표</h1>
+            <button id="btnSyncBadge" onclick="openRoomModal()" title="Firebase 동기화 방 ID 설정"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border theme-sub hover:opacity-80 transition">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="syncText">연결 중...</span>
+            </button>
+          </div>
+          <p id="liveClockSubtitle" class="text-[11px] sm:text-xs theme-muted">현재 시각 로딩 중...</p>
+        </div>
+      </div>
+
+      <!-- 우측 툴바 -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- 실행취소 / 다시실행 -->
+        <div class="inline-flex rounded-xl border theme-border overflow-hidden">
+          <button id="btnUndo" onclick="undo()" disabled title="실행 취소 (Ctrl+Z)"
+            class="px-2.5 py-1.5 text-xs font-medium theme-card theme-hover disabled:opacity-35 transition">↩</button>
+          <button id="btnRedo" onclick="redo()" disabled title="다시 실행 (Ctrl+Y)"
+            class="px-2.5 py-1.5 text-xs font-medium theme-card theme-hover border-l theme-border disabled:opacity-35 transition">↪</button>
+        </div>
+
+        <!-- 테마 전환 -->
+        <div class="inline-flex items-center gap-1 p-1 rounded-xl border theme-border theme-sub" title="테마 변경">
+          <button onclick="setTheme('light')" class="w-5 h-5 rounded-full bg-white border border-slate-300 shadow-sm hover:scale-110 transition" title="라이트 테마"></button>
+          <button onclick="setTheme('sepia')" class="w-5 h-5 rounded-full bg-[#f5f0e6] border border-amber-400 shadow-sm hover:scale-110 transition" title="미색(Sepia) 테마"></button>
+          <button onclick="setTheme('sage')" class="w-5 h-5 rounded-full bg-[#dcece0] border border-emerald-500 shadow-sm hover:scale-110 transition" title="세이지 테마"></button>
+          <button onclick="setTheme('dark')" class="w-5 h-5 rounded-full bg-slate-900 border border-slate-600 shadow-sm hover:scale-110 transition" title="다크 테마"></button>
+        </div>
+
+        <!-- 과목 및 목차 관리 버튼 -->
+        <button onclick="openSubjectsModal()"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white shadow-sm hover:opacity-90 transition flex items-center gap-1.5"
+          style="background-color: var(--accent);">
+          <span>📚 과목·목차·시수</span>
+        </button>
+
+        <!-- 시간표 구조 설정 버튼 -->
+        <button onclick="openSettingsModal()"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border theme-border theme-card theme-hover transition flex items-center gap-1">
+          <span>⚙️ 시간표 설정</span>
+        </button>
+
+        <!-- 백업/복원 버튼 -->
+        <button onclick="openBackupModal()"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-medium border theme-border theme-card theme-hover transition" title="JSON 백업/복원 및 인쇄">
+          💾 백업
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- 상단 상태 배너: 실시간 교시 안내 + 정기고사 D-Day 카드 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- 실시간 교시 & 카운트다운 카드 -->
+      <div class="lg:col-span-7 theme-card border rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="statusPill" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-700">일과 안내</span>
+            <h2 id="liveStatusTitle" class="text-sm sm:text-base font-bold">오늘의 시간표를 확인하세요</h2>
+          </div>
+          <span id="liveCountdown" class="text-xs sm:text-sm font-mono font-bold px-2.5 py-1 rounded-lg theme-sub">--:--</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t theme-border text-xs">
+          <div id="highlightLegend" class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--today-border);"></span>
+              <span id="todayHighlightLabel">오늘 강조: 확인 중</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--tomorrow-border);"></span>
+              <span id="tomorrowHighlightLabel">다음 등교일 강조: 확인 중</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 no-print">
+            <button onclick="toggleShowTimes()" id="btnToggleTimes"
+              class="px-2.5 py-1 rounded-lg border theme-border theme-sub hover:opacity-80 font-medium transition">
+              🕒 교시 시각: ON
+            </button>
+            <button onclick="toggleShowLunch()" id="btnToggleLunch"
+              class="px-2.5 py-1 rounded-lg border theme-border theme-sub hover:opacity-80 font-medium transition">
+              🍱 급식 메뉴: ON
+            </button>
+            <button onclick="toggleAllMemos()" id="btnToggleMemos"
+              class="px-2.5 py-1 rounded-lg border theme-border theme-sub hover:opacity-80 font-medium transition">
+              📝 과목 메모: 펼침
+            </button>
+          </div>
+        </div>
+        <!-- 하교 후 다음 등교일 준비물 및 1교시 요약 배너 -->
+        <div id="afterSchoolSummaryBar" class="hidden pt-2 border-t theme-border text-xs flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-semibold">
+          <span>🎒</span>
+          <span id="afterSchoolSummaryText">다음 등교일 준비물 요약</span>
+        </div>
+      </div>
+
+      <!-- 대규모 이벤트 (정기고사 D-Day & 시험범위) 카드 -->
+      <div class="lg:col-span-5 theme-card border rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🎯</span>
+            <h2 class="text-sm font-bold">정기고사 · 주요 일정 (D-Day)</h2>
+          </div>
+          <button onclick="openExamModal()" class="text-xs font-semibold px-2.5 py-1 rounded-lg theme-sub hover:opacity-80 transition no-print">
+            + 시험/범위 관리
+          </button>
+        </div>
+        <div id="examSummaryList" class="space-y-1.5 max-h-[84px] overflow-y-auto pr-1">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 주차 네비게이션 & 템플릿 / 스왑 컨트롤 바 -->
+    <section class="theme-card border rounded-2xl p-3 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+      <!-- 주간 이동 컨트롤 & 학사 일정(1학기/방학/2학기) 전환 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="termSelector" onchange="onChangeActiveTerm(this.value)"
+          class="text-xs font-bold px-2.5 py-1.5 rounded-xl border theme-border text-white shadow-sm focus:outline-none"
+          style="background-color: var(--accent);">
+          <option value="sem1">2026 1학기</option>
+          <option value="summer">여름방학</option>
+          <option value="sem2">2026 2학기</option>
+          <option value="winter">겨울방학</option>
+        </select>
+
+        <div class="inline-flex rounded-xl border theme-border overflow-hidden">
+          <button onclick="shiftWeek(-1)" class="px-3 py-1.5 text-xs font-semibold theme-card theme-hover transition">◀ 이전 주</button>
+          <button onclick="goTodayWeek()" class="px-3 py-1.5 text-xs font-bold theme-sub border-x theme-border hover:opacity-80 transition">이번 주</button>
+          <button onclick="shiftWeek(1)" class="px-3 py-1.5 text-xs font-semibold theme-card theme-hover transition">다음 주 ▶</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="weekRangeLabel" class="text-sm font-bold">2026년 12월 2주차</span>
+          <span id="activeTemplateBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-700">학기 기본 템플릿</span>
+        </div>
+      </div>
+
+      <!-- 템플릿 전환, 나이스 불러오기 및 원클릭 수업 교체(스왑) 모드 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="templateSelector" onchange="onChangeActiveViewScope(this.value)"
+          class="text-xs font-medium px-2.5 py-1.5 rounded-xl border theme-border theme-card focus:outline-none">
+          <option value="semester">기본: 현재 학기/방학 시간표</option>
+          <option value="month">변동: 이번 달(월간) 시간표</option>
+          <option value="week">변동: 이번 주(주간) 시간표</option>
+        </select>
+
+        <button onclick="fetchNeisWeeklyMeals()" id="btnFetchMeals"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border theme-border theme-sub hover:opacity-80 transition flex items-center gap-1"
+          title="나이스(NEIS)에서 이번 주 운암고 급식 식단을 불러옵니다">
+          <span>🍱 급식 불러오기</span>
+        </button>
+
+        <button id="btnSwapMode" onclick="toggleSwapMode()"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border theme-border theme-card theme-hover transition flex items-center gap-1.5">
+          <span>⇄ 수업 교체(스왑)</span>
+        </button>
+
+        <button onclick="openTemplateCopyModal()"
+          class="px-3 py-1.5 rounded-xl text-xs font-medium border theme-border theme-sub hover:opacity-80 transition" title="템플릿 복사 및 초기화">
+          📋 템플릿 복사
+        </button>
+      </div>
+    </section>
+
+    <!-- 스왑 모드 안내 배너 (활성화 시 표시) -->
+    <div id="swapBanner" class="hidden rounded-2xl p-3 bg-amber-500/15 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-300">
+        <span>⇄</span>
+        <span id="swapBannerText">교체할 첫 번째 수업 칸을 클릭하세요. (선택한 주차의 임시 수업 변경으로 반영됩니다)</span>
+      </div>
+      <button onclick="toggleSwapMode(false)" class="px-3 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">
+        교체 취소
+      </button>
+    </div>
+
+    <!-- 메인 시간표 그리드 (월~금 5일) -->
+    <section class="theme-card border rounded-2xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[780px] border-collapse table-fixed">
+          <thead>
+            <tr id="timetableHeadRow" class="border-b theme-border text-xs sm:text-sm">
+              <!-- JS로 월~금 헤더 렌더링 -->
+            </tr>
+          </thead>
+          <tbody id="timetableBody" class="divide-y theme-border text-xs sm:text-sm">
+            <!-- JS로 교시 및 점심시간 렌더링 -->
+          </tbody>
+          <tfoot>
+            <tr id="timetableFootRow" class="border-t-2 theme-border theme-sub">
+              <!-- JS로 요일별 하단 비고란(준비물·안내) 렌더링 -->
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- 하단 요약 대시보드: 교과별 누적 수업 시수 & 진행 중인 단원 진도 한눈에 보기 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 no-print">
+      <div class="lg:col-span-7 theme-card border rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold">📊 교과별 누적 수업 시수 & 진도 현황</h3>
+            <p class="text-[11px] theme-muted">학기 시작일부터 오늘까지 실제 진행된 수업 횟수(휴무일 제외)와 현재 학습 중인 단원입니다.</p>
+          </div>
+          <button onclick="openSubjectsModal()" class="text-xs font-semibold hover:underline" style="color: var(--accent);">전체 목차 보기 →</button>
+        </div>
+        <div id="subjectStatsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 theme-card border rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold">📌 다가오는 수행평가 · 쪽지시험</h3>
+            <p class="text-[11px] theme-muted">시간표 각 교시에 등록된 소규모 평가 일정 목록입니다.</p>
+          </div>
+        </div>
+        <div id="upcomingMiniEvents" class="space-y-2 max-h-[210px] overflow-y-auto pr-1">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 모달 1: 교시(수업) 상세 편집 · 진도 체크 · 수행평가 등록 모달 -->
+  <!-- ========================================================= -->
+  <div id="cellModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="theme-card border rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b theme-border pb-3">
+        <div>
+          <span id="cellModalDateBadge" class="text-xs font-bold px-2 py-0.5 rounded-md theme-sub">2026-12-10 (목) 1교시</span>
+          <h3 class="text-base font-bold mt-1">수업 및 학습 진도 관리</h3>
+        </div>
+        <button onclick="closeModal('cellModal')" class="w-8 h-8 rounded-full theme-sub flex items-center justify-center font-bold hover:opacity-80">✕</button>
+      </div>
+
+      <!-- 적용 범위 선택 (시간표 배치 변경 시) -->
+      <div class="p-3 rounded-xl theme-sub border theme-border space-y-2">
+        <label class="block text-xs font-bold">1. 수업 과목 및 적용 범위 설정</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <span class="text-[11px] theme-muted block mb-1">과목 선택</span>
+            <select id="cellSubjectSelect" onchange="onCellSubjectChange()"
+              class="w-full px-3 py-2 rounded-xl border theme-border theme-card text-xs font-semibold">
+              <!-- JS 옵션 -->
+            </select>
+          </div>
+          <div>
+            <span class="text-[11px] theme-muted block mb-1">변경 적용 범위</span>
+            <select id="cellScopeSelect" class="w-full px-3 py-2 rounded-xl border theme-border theme-card text-xs font-semibold">
+              <option value="override">오늘(해당 날짜)만 임시 변경</option>
+              <option value="week">이번 주(주간 템플릿)에 반영</option>
+              <option value="month">이번 달(월간 템플릿)에 반영</option>
+              <option value="semester">학기 기본 시간표에 영구 반영</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 연강(블록 수업) & 이동수업 교실 오버라이드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <label class="flex items-center gap-2 text-xs font-medium cursor-pointer p-2 rounded-lg theme-card border theme-border">
+            <input type="checkbox" id="cellMergeNext" class="rounded text-blue-600" />
+            <span>다음 교시와 연강(블록) 묶기</span>
+          </label>
+          <div>
+            <input type="text" id="cellRoomOverride" placeholder="이동 교실 (비우면 과목 기본 교실)"
+              class="w-full px-2.5 py-2 rounded-lg border theme-border theme-card text-xs" />
+          </div>
+        </div>
+        <div id="overrideResetRow" class="hidden pt-1 flex justify-end">
+          <button onclick="clearCellOverride()" class="text-[11px] font-semibold text-rose-500 hover:underline">
+            ↺ 이 날짜의 임시 변경 해제 (원래 시간표로 복구)
+          </button>
+        </div>
+      </div>
+
+      <!-- 3단 계층 목차 진도 연결 -->
+      <div id="cellSyllabusSection" class="p-3 rounded-xl border theme-border space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold">2. 수업 단원 진도 연결 (3단 계층 목차)</label>
+          <button onclick="closeModal('cellModal'); openSubjectsModal();" class="text-[11px] font-semibold hover:underline" style="color: var(--accent);">
+            목차 편집
+          </button>
+        </div>
+        <select id="cellUnitSelect" class="w-full px-3 py-2 rounded-xl border theme-border theme-card text-xs">
+          <option value="">-- 연결할 단원 선택 (선택 사항) --</option>
+        </select>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] theme-muted">단원 상태 변경:</span>
+          <select id="cellUnitStatusSelect" class="px-2.5 py-1 rounded-lg border theme-border theme-card text-xs font-semibold">
+            <option value="">상태 유지</option>
+            <option value="in_progress">📖 학습 중으로 표시</option>
+            <option value="completed">✅ 완료로 표시</option>
+            <option value="none">⬜ 미진행으로 초기화</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 해당 날짜·교시의 수행평가 / 쪽지시험 (소규모 이벤트) -->
+      <div class="p-3 rounded-xl border theme-border space-y-2">
+        <label class="block text-xs font-bold">3. 이 교시 수행평가 · 쪽지시험 · 준비물 메모</label>
+        <div class="grid grid-cols-3 gap-2">
+          <select id="cellEventType" class="px-2.5 py-2 rounded-xl border theme-border theme-card text-xs font-semibold">
+            <option value="">일정 없음</option>
+            <option value="수행평가">📝 수행평가</option>
+            <option value="쪽지시험">✍️ 쪽지시험</option>
+            <option value="준비물">🎒 준비물/발표</option>
+          </select>
+          <input type="text" id="cellEventTitle" placeholder="예: 영어 말하기 수행평가"
+            class="col-span-2 px-3 py-2 rounded-xl border theme-border theme-card text-xs" />
+        </div>
+        <div>
+          <span class="text-[11px] theme-muted block mb-1">과목 하단 상시 메모 (시간표 칸에 표시됨)</span>
+          <input type="text" id="cellSubjectMemo" placeholder="예: 부교재 지참, 모둠 활동지 제출"
+            class="w-full px-3 py-2 rounded-xl border theme-border theme-card text-xs" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t theme-border">
+        <button onclick="closeModal('cellModal')" class="px-4 py-2 rounded-xl text-xs font-semibold border theme-border theme-hover">취소</button>
+        <button onclick="saveCellModal()" class="px-5 py-2 rounded-xl text-xs font-bold text-white shadow-sm" style="background-color: var(--accent);">
+          저장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 2: 과목 관리 & 3단 계층(대·중·소) 목차 일괄 등록 모달 -->
+  <!-- ========================================================= -->
+  <div id="subjectsModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="theme-card border rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b theme-border flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">📚 과목 · 이동 교실 · 3단 계층 목차 관리</h3>
+          <p class="text-xs theme-muted">과목별 색상과 기본 교실을 지정하고, 대·중·소단원 목차를 일괄 등록해 수업 진도를 체크하세요.</p>
+        </div>
+        <button onclick="closeModal('subjectsModal')" class="w-8 h-8 rounded-full theme-sub flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- 좌측: 과목 목록 및 새 과목 추가 -->
+        <div class="md:col-span-5 space-y-3 border-b md:border-b-0 md:border-r theme-border pb-4 md:pb-0 md:pr-4">
+          <div class="p-3 rounded-xl theme-sub border theme-border space-y-2">
+            <span class="text-xs font-bold block">+ 새 과목 추가</span>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="newSubName" placeholder="과목명 (예: 수학Ⅰ)" class="px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs" />
+              <input type="text" id="newSubRoom" placeholder="교실/분반 (예: 2-3반)" class="px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs" />
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] theme-muted">색상:</span>
+                <input type="color" id="newSubColor" value="#3b82f6" class="w-7 h-6 rounded cursor-pointer border-0 bg-transparent" />
+              </div>
+              <button onclick="addSubject()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background-color: var(--accent);">
+                과목 등록
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 max-h-[380px] overflow-y-auto" id="subjectListContainer">
+            <!-- JS로 과목 리스트 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 우측: 선택된 과목의 상세 설정 및 3단 계층 목차 트리 -->
+        <div class="md:col-span-7 space-y-3" id="subjectDetailPane">
+          <!-- JS로 선택 과목 목차 관리 UI 렌더링 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 3: 시간표 구조 설정 (점심 위치, 7/8교시, 교시 시각, 휴무일) -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="theme-card border rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b theme-border pb-3">
+        <h3 class="text-base font-bold">⚙️ 시간표 구조 · 교시 시각 · 휴무일 설정</h3>
+        <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full theme-sub flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 기본 구조 옵션 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="p-3 rounded-xl theme-sub border theme-border">
+          <label class="text-xs font-bold block mb-1">일일 최대 교시</label>
+          <select id="setMaxPeriods" class="w-full px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs font-semibold">
+            <option value="7">7교시까지 운영</option>
+            <option value="8">8교시까지 운영 (야간/보충 포함)</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl theme-sub border theme-border">
+          <label class="text-xs font-bold block mb-1">점심시간 위치</label>
+          <select id="setLunchAfter" class="w-full px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs font-semibold">
+            <option value="4">4교시 후 (일반 고등학교)</option>
+            <option value="3">3교시 후</option>
+            <option value="5">5교시 후</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl theme-sub border theme-border">
+          <label class="text-xs font-bold block mb-1">현재 학기 개강일 (시수 계산)</label>
+          <input type="date" id="setSemesterStart" class="w-full px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs font-semibold" />
+        </div>
+      </div>
+
+      <!-- 학사 일정 기간 설정 (1학기 / 여름방학 / 2학기 / 겨울방학) -->
+      <div class="p-3.5 rounded-xl border theme-border space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold">🗓️ 학사 일정 기간 설정 (1학기 · 여름방학 · 2학기 · 겨울방학)</label>
+          <button onclick="fetchNeisAcademicEvents()" class="text-[11px] font-semibold hover:underline" style="color: var(--accent);">
+            🏫 운암고 나이스 학사일정·공휴일 자동 불러오기
+          </button>
+        </div>
+        <p class="text-[11px] theme-muted">방학 기간으로 설정된 날짜는 정규 수업 시수 집계에서 제외되며, 방학 전용 시간표를 따로 운영할 수 있습니다.</p>
+        <div id="termsEditorGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 교시별 시작·종료 시각 설정 -->
+      <div class="p-3.5 rounded-xl border theme-border space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold">🕒 교시 및 점심시간 시각 설정 (실시간 현재 교시 판별 기준)</label>
+          <button onclick="resetDefaultPeriodTimes()" class="text-[11px] font-semibold hover:underline" style="color: var(--accent);">기본값 복원</button>
+        </div>
+        <div id="periodTimesEditor" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto pr-1">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 수동 휴무일 (공휴일·재량휴업일·방학) 관리 -->
+      <div class="p-3.5 rounded-xl border theme-border space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold">🏖️ 휴무일 및 공휴일 관리 (요일 헤더 클릭으로도 즉시 지정 가능)</label>
+          <button onclick="addKoreanPublicHolidays()" class="text-[11px] font-semibold hover:underline" style="color: var(--accent);">
+            🇰🇷 법정 공휴일 일괄 추가
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input type="date" id="newHolidayDate" class="px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs" />
+          <input type="text" id="newHolidayName" placeholder="배지 표시명 (예: 개교기념일, 크리스마스)" class="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs" />
+          <button onclick="addHoliday()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background-color: var(--accent);">휴무일 추가</button>
+        </div>
+        <div id="holidayListContainer" class="flex flex-wrap gap-1.5 pt-1">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t theme-border">
+        <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl text-xs font-semibold border theme-border">닫기</button>
+        <button onclick="saveSettingsModal()" class="px-5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent);">설정 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 4: 대규모 이벤트 (정기고사 D-Day 및 시험범위) 관리 모달 -->
+  <!-- ========================================================= -->
+  <div id="examModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="theme-card border rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b theme-border pb-3">
+        <h3 class="text-base font-bold">🎯 정기고사 · 모의고사 D-Day 및 시험범위 관리</h3>
+        <button onclick="closeModal('examModal')" class="w-8 h-8 rounded-full theme-sub flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl theme-sub border theme-border space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="examTitleInput" placeholder="시험명 (예: 2학기 기말고사)" class="px-3 py-2 rounded-xl border theme-border theme-card text-xs font-semibold" />
+          <div>
+            <span class="text-[10px] theme-muted block">시작일</span>
+            <input type="date" id="examDateInput" class="w-full px-2.5 py-1.5 rounded-xl border theme-border theme-card text-xs font-semibold" />
+          </div>
+          <div>
+            <span class="text-[10px] theme-muted block">종료일 (시험기간 모드)</span>
+            <input type="date" id="examEndDateInput" class="w-full px-2.5 py-1.5 rounded-xl border theme-border theme-card text-xs font-semibold" />
+          </div>
+        </div>
+        <textarea id="examScopeInput" rows="2" placeholder="과목별 시험범위 요약 (예: 국어 1~3단원, 수학Ⅰ 지수로그~삼각함수, 영어 부교재 1~8강)"
+          class="w-full px-3 py-2 rounded-xl border theme-border theme-card text-xs"></textarea>
+        <div class="flex justify-end">
+          <button onclick="addExamEvent()" class="px-4 py-1.5 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent);">
+            + 시험 일정 등록
+          </button>
+        </div>
+      </div>
+
+      <div id="examModalList" class="space-y-2 max-h-[260px] overflow-y-auto">
+        <!-- JS 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 8: 요일 헤더 클릭 시 휴무일 & 특별 이벤트 관리 팝업 -->
+  <!-- ========================================================= -->
+  <div id="dayManageModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="theme-card border rounded-2xl max-w-md w-full shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b theme-border pb-3">
+        <div>
+          <span id="dayModalDateBadge" class="text-xs font-bold px-2 py-0.5 rounded-md theme-sub">2026-12-25 (금)</span>
+          <h3 class="text-base font-bold mt-1">날짜별 휴무일 · 특별 일정 관리</h3>
+        </div>
+        <button onclick="closeModal('dayManageModal')" class="w-8 h-8 rounded-full theme-sub flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 1. 휴무일 설정 -->
+      <div class="p-3.5 rounded-xl theme-sub border theme-border space-y-2.5">
+        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+          <input type="checkbox" id="dayModalIsHoliday" onchange="toggleDayModalHolidayFields()" class="rounded text-rose-600" />
+          <span>🏖️ 이 날짜를 휴무일(수업 없음)로 지정</span>
+        </label>
+        <div id="dayModalHolidayInputRow" class="hidden space-y-1">
+          <span class="text-[11px] theme-muted block">상단 요일 배지에 표시될 휴무 명칭</span>
+          <input type="text" id="dayModalHolidayName" placeholder="예: 크리스마스, 개교기념일, 재량휴업"
+            class="w-full px-3 py-2 rounded-xl border theme-border theme-card text-xs font-semibold" />
+        </div>
+      </div>
+
+      <!-- 2. 특별 일정 (방학 중 사설 모의고사, 예비소집, 특강 등) -->
+      <div class="p-3.5 rounded-xl border theme-border space-y-2">
+        <label class="block text-xs font-bold">📌 특별 일정 / 행사 (방학·휴무일에도 등록 가능)</label>
+        <input type="text" id="dayModalSpecialEvent" placeholder="예: 사설 모의고사, 예비소집일, 방학 보충 특강"
+          class="w-full px-3 py-2 rounded-xl border theme-border theme-card text-xs" />
+        <p class="text-[11px] theme-muted">등록된 특별 일정은 요일 헤더와 시간표 상단에 배지로 강조 표시됩니다.</p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t theme-border">
+        <button onclick="closeModal('dayManageModal')" class="px-4 py-2 rounded-xl text-xs font-semibold border theme-border">취소</button>
+        <button onclick="saveDayManageModal()" class="px-5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent);">
+          저장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 5: 템플릿 복사 및 초기화 모달 -->
+  <!-- ========================================================= -->
+  <div id="templateCopyModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="theme-card border rounded-2xl max-w-md w-full shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b theme-border pb-3">
+        <h3 class="text-base font-bold">📋 시간표 템플릿 복사 · 초기화</h3>
+        <button onclick="closeModal('templateCopyModal')" class="w-8 h-8 rounded-full theme-sub flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p class="text-xs theme-muted leading-relaxed">
+        월간이나 주간 변동 시간표를 새로 짤 때, <strong>학기 기본 시간표</strong>를 그대로 복사해 온 뒤 바뀐 교시만 수정하면 편리합니다.
+      </p>
+      <div class="space-y-2">
+        <button onclick="copyTemplate('semester', 'month')" class="w-full p-3 rounded-xl border theme-border theme-card theme-hover text-left text-xs font-semibold flex items-center justify-between">
+          <span>학기 기본 → 현재 보고 있는 [월간 시간표]로 복사</span>
+          <span>→</span>
+        </button>
+        <button onclick="copyTemplate('semester', 'week')" class="w-full p-3 rounded-xl border theme-border theme-card theme-hover text-left text-xs font-semibold flex items-center justify-between">
+          <span>학기 기본 → 현재 보고 있는 [주간 시간표]로 복사</span>
+          <span>→</span>
+        </button>
+        <button onclick="clearCurrentCustomTemplate()" class="w-full p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-left text-xs font-semibold flex items-center justify-between">
+          <span>현재 선택된 월간/주간 커스텀 시간표 삭제 (학기 기본으로 복귀)</span>
+          <span>🗑</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 6: Firebase 동기화 방 ID 설정 모달 -->
+  <!-- ========================================================= -->
+  <div id="roomModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="theme-card border rounded-2xl max-w-md w-full shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b theme-border pb-3">
+        <h3 class="text-base font-bold">☁️ Firebase 실시간 기기 동기화</h3>
+        <button onclick="closeModal('roomModal')" class="w-8 h-8 rounded-full theme-sub flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p class="text-xs theme-muted leading-relaxed">
+        PC와 스마트폰에서 동일한 <strong>방 ID</strong>를 입력하면 시간표 변경, 단원 진도, 수행평가, 비고란이 실시간으로 자동 동기화됩니다.
+      </p>
+      <div class="space-y-2">
+        <label class="text-xs font-bold block">현재 방 ID (컬렉션: timetables)</label>
+        <input type="text" id="roomIdInput" class="w-full px-3 py-2 rounded-xl border theme-border theme-card text-sm font-mono font-bold" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('roomModal')" class="px-4 py-2 rounded-xl text-xs font-semibold border theme-border">취소</button>
+        <button onclick="applyRoomId()" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent);">방 연결하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 7: JSON 백업 / 복원 / 인쇄 모달 -->
+  <!-- ========================================================= -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="theme-card border rounded-2xl max-w-lg w-full shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b theme-border pb-3">
+        <h3 class="text-base font-bold">💾 시간표 데이터 백업 · 복원 · 인쇄</h3>
+        <button onclick="closeModal('backupModal')" class="w-8 h-8 rounded-full theme-sub flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button onclick="downloadJsonBackup()" class="p-2.5 rounded-xl border theme-border theme-sub text-xs font-semibold hover:opacity-80">
+          📥 JSON 파일 저장
+        </button>
+        <button onclick="copyJsonToClipboard()" class="p-2.5 rounded-xl border theme-border theme-sub text-xs font-semibold hover:opacity-80">
+          📋 클립보드 복사
+        </button>
+        <button onclick="window.print()" class="p-2.5 rounded-xl border theme-border theme-sub text-xs font-semibold hover:opacity-80 col-span-2 sm:col-span-1">
+          🖨️ 인쇄 / PDF
+        </button>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t theme-border">
+        <label class="text-xs font-bold block">데이터 복원 (JSON 텍스트 붙여넣기 또는 파일 선택)</label>
+        <textarea id="restoreJsonArea" rows="4" placeholder='{"subjects": ...} 형태의 백업 JSON을 붙여넣으세요.'
+          class="w-full px-3 py-2 rounded-xl border theme-border theme-card text-xs font-mono"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <input type="file" id="restoreFileInput" accept=".json" onchange="handleRestoreFile(event)" class="text-xs theme-muted" />
+          <button onclick="restoreFromTextarea()" class="px-4 py-1.5 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent);">
+            데이터 복원 실행
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Firebase SDK (Compat v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    /*************************************************************************
+     * 1. 전역 상수 및 초기 기본 상태 정의
+     *************************************************************************/
+    const DAYS = ["월", "화", "수", "목", "금"];
+    const STORAGE_KEY = "hs_smart_timetable_v1";
+    const ROOM_STORAGE_KEY = "hs_smart_timetable_room_id";
+    const DEFAULT_ROOM_ID = "JH_timetable_0629";
+
+    const DEFAULT_PERIOD_TIMES = {
+      1: { start: "08:40", end: "09:30" },
+      2: { start: "09:40", end: "10:30" },
+      3: { start: "10:40", end: "11:30" },
+      4: { start: "11:40", end: "12:30" },
+      lunch: { start: "12:30", end: "13:30" },
+      5: { start: "13:30", end: "14:20" },
+      6: { start: "14:30", end: "15:20" },
+      7: { start: "15:30", end: "16:20" },
+      8: { start: "16:40", end: "17:30" }
+    };
+
+    const DEFAULT_TERMS = {
+      sem1: { id: "sem1", name: "2026 1학기", isVacation: false, start: "2026-03-02", end: "2026-07-17" },
+      summer: { id: "summer", name: "여름방학", isVacation: true, start: "2026-07-18", end: "2026-08-17" },
+      sem2: { id: "sem2", name: "2026 2학기", isVacation: false, start: "2026-08-18", end: "2026-12-30" },
+      winter: { id: "winter", name: "겨울방학", isVacation: true, start: "2026-12-31", end: "2027-02-28" }
+    };
+
+    // 운암고등학교(경기도 오산시) 나이스 교육정보 개방 포털 기본 식별자
+    const UNAMG0_NEIS = {
+      ATPT_OFCDC_SC_CODE: "J10",
+      SCHUL_NM: "운암고등학교",
+      SD_SCHUL_CODE: "" // 최초 조회 시 자동 탐색 후 캐시
+    };
+
+    function createInitialState() {
+      const today = new Date();
+      const semStart = `${today.getFullYear()}-${today.getMonth() >= 7 ? "08-18" : "03-02"}`;
+      const nextExamDate = new Date(today.getTime() + 18 * 86400000).toISOString().slice(0, 10);
+      const nextExamEnd = new Date(today.getTime() + 20 * 86400000).toISOString().slice(0, 10);
+
+      const defaultGrid = {
+        "0-1": { subjectId: "sub_kor" },
+        "0-2": { subjectId: "sub_math" },
+        "0-3": { subjectId: "sub_eng" },
+        "0-4": { subjectId: "sub_hist" },
+        "0-5": { subjectId: "sub_phys", mergeNext: true },
+        "0-6": { subjectId: "sub_phys" },
+        "0-7": { subjectId: "sub_self" },
+
+        "1-1": { subjectId: "sub_math" },
+        "1-2": { subjectId: "sub_eng" },
+        "1-3": { subjectId: "sub_kor" },
+        "1-4": { subjectId: "sub_pe" },
+        "1-5": { subjectId: "sub_hist" },
+        "1-6": { subjectId: "sub_math" },
+        "1-7": { subjectId: "sub_eng" },
+
+        "2-1": { subjectId: "sub_eng" },
+        "2-2": { subjectId: "sub_phys" },
+        "2-3": { subjectId: "sub_math" },
+        "2-4": { subjectId: "sub_kor" },
+        "2-5": { subjectId: "sub_self", mergeNext: true },
+        "2-6": { subjectId: "sub_self" },
+
+        "3-1": { subjectId: "sub_hist" },
+        "3-2": { subjectId: "sub_kor" },
+        "3-3": { subjectId: "sub_phys" },
+        "3-4": { subjectId: "sub_math" },
+        "3-5": { subjectId: "sub_eng" },
+        "3-6": { subjectId: "sub_pe" },
+        "3-7": { subjectId: "sub_kor" },
+
+        "4-1": { subjectId: "sub_math" },
+        "4-2": { subjectId: "sub_hist" },
+        "4-3": { subjectId: "sub_eng" },
+        "4-4": { subjectId: "sub_phys" },
+        "4-5": { subjectId: "sub_kor" },
+        "4-6": { subjectId: "sub_math" },
+        "4-7": { subjectId: "sub_self" }
+      };
+
+      return {
+        theme: "light",
+        activeTerm: "sem2",
+        terms: JSON.parse(JSON.stringify(DEFAULT_TERMS)),
+        settings: {
+          maxPeriods: 7,
+          lunchAfter: 4,
+          showTimes: true,
+          showLunchMenu: true,
+          showAllMemos: true,
+          semesterStart: semStart,
+          periodTimes: JSON.parse(JSON.stringify(DEFAULT_PERIOD_TIMES))
+        },
+        subjects: [
+          {
+            id: "sub_kor",
+            name: "문학",
+            room: "2-3반",
+            color: "#ec4899",
+            memo: "현대시 프린트 지참",
+            syllabus: [
+              { id: "u_k1", major: "1. 문학의 본질", mid: "서정 갈래의 이해", minor: "진달래꽃과 현대시", status: "completed" },
+              { id: "u_k2", major: "1. 문학의 본질", mid: "서사 갈래의 이해", minor: "소설의 시점과 거리", status: "in_progress" },
+              { id: "u_k3", major: "2. 한국 문학의 흐름", mid: "고전 시가", minor: "관동별곡 핵심 정리", status: "none" }
+            ]
+          },
+          {
+            id: "sub_math",
+            name: "수학Ⅰ",
+            room: "2-3반",
+            color: "#3b82f6",
+            memo: "개념원리 RPM 숙제 확인",
+            syllabus: [
+              { id: "u_m1", major: "Ⅰ. 지수함수와 로그함수", mid: "1. 지수와 로그", minor: "거듭제곱근의 성질", status: "completed" },
+              { id: "u_m2", major: "Ⅰ. 지수함수와 로그함수", mid: "2. 지수함수와 로그함수", minor: "로그방정식과 부등식", status: "in_progress" },
+              { id: "u_m3", major: "Ⅱ. 삼각함수", mid: "1. 삼각함수", minor: "삼각함수의 그래프", status: "none" }
+            ]
+          },
+          {
+            id: "sub_eng",
+            name: "영어Ⅰ",
+            room: "영어전용실",
+            color: "#10b981",
+            memo: "단어장 Day 15 암기",
+            syllabus: [
+              { id: "u_e1", major: "Lesson 1. New Horizons", mid: "Reading", minor: "본문 구문 분석 (1)", status: "completed" },
+              { id: "u_e2", major: "Lesson 2. Together We Grow", mid: "Reading", minor: "분사구문과 관계사", status: "in_progress" }
+            ]
+          },
+          {
+            id: "sub_phys",
+            name: "물리학Ⅰ",
+            room: "과학실2",
+            color: "#8b5cf6",
+            memo: "실험 보고서 제출",
+            syllabus: [
+              { id: "u_p1", major: "Ⅰ. 역학과 에너지", mid: "1. 힘과 운동", minor: "등가속도 직선 운동", status: "completed" },
+              { id: "u_p2", major: "Ⅰ. 역학과 에너지", mid: "2. 에너지와 열", minor: "역학적 에너지 보존", status: "in_progress" }
+            ]
+          },
+          {
+            id: "sub_hist",
+            name: "한국사",
+            room: "2-3반",
+            color: "#f59e0b",
+            memo: "",
+            syllabus: [
+              { id: "u_h1", major: "Ⅰ. 전근대 한국사의 이해", mid: "고대 국가의 지배 체제", minor: "삼국의 발전과 통일", status: "in_progress" }
+            ]
+          },
+          {
+            id: "sub_pe",
+            name: "체육",
+            room: "체육관",
+            color: "#06b6d4",
+            memo: "체육복·실내화 필수",
+            syllabus: []
+          },
+          {
+            id: "sub_self",
+            name: "창체·자습",
+            room: "2-3반",
+            color: "#64748b",
+            memo: "플래너 주간 점검",
+            syllabus: []
+          }
+        ],
+        semesterGrid: JSON.parse(JSON.stringify(defaultGrid)),
+        termGrids: {
+          sem1: JSON.parse(JSON.stringify(defaultGrid)),
+          summer: {},
+          sem2: JSON.parse(JSON.stringify(defaultGrid)),
+          winter: {}
+        },
+        monthGrids: {},       // { "YYYY-MM": { "dayIdx-period": cellObj } }
+        weekGrids: {},        // { "YYYY-MM-DD(월요일)": { "dayIdx-period": cellObj } }
+        dateOverrides: {},    // { "YYYY-MM-DD": { "period": cellObj } }
+        cellDetails: {},      // { "YYYY-MM-DD_period": { unitId, eventType, eventTitle } }
+        lunchMenus: {},       // { "YYYY-MM-DD": "급식 메뉴 텍스트" }
+        specialDayEvents: {}, // { "YYYY-MM-DD": "사설 모의고사 / 예비소집 등" }
+        dayNotes: {},         // { "YYYY-MM-DD": "준비물/하단 비고 텍스트" }
+        holidays: [],         // [ { date: "YYYY-MM-DD", name: "개교기념일" } ]
+        exams: [
+          {
+            id: "ex_1",
+            title: "정기고사 대비 기간",
+            date: nextExamDate,
+            endDate: nextExamEnd,
+            scope: "문학 1~2단원 / 수학Ⅰ 지수로그·삼각함수 / 영어Ⅰ 1~2과"
+          }
+        ]
+      };
+    }
+
+    /*************************************************************************
+     * 2. 앱 상태, Undo/Redo, 뷰 기준 주차 관리
+     *************************************************************************/
+    let appState = createInitialState();
+    let undoStack = [];
+    let redoStack = [];
+    let currentWeekMonday = getMondayOfDate(new Date());
+    let selectedSubjectIdForModal = null;
+    let activeEditCellContext = null; // { dateStr, dayIdx, period }
+    let activeDayModalDate = null;    // "YYYY-MM-DD"
+    let swapMode = false;
+    let swapSource = null;
+
+    let db = null;
+    let roomId = localStorage.getItem(ROOM_STORAGE_KEY) || DEFAULT_ROOM_ID;
+    let unsubscribeFirestore = null;
+    let isRemoteUpdate = false;
+
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function commitChange(mutatorFn, skipHistory = false) {
+      if (!skipHistory) {
+        undoStack.push(cloneState(appState));
+        if (undoStack.length > 30) undoStack.shift();
+        redoStack = [];
+      }
+      mutatorFn(appState);
+      persistState();
+      renderAll();
+    }
+
+    function undo() {
+      if (!undoStack.length) return;
+      redoStack.push(cloneState(appState));
+      appState = undoStack.pop();
+      persistState();
+      renderAll();
+      showToast("실행 취소되었습니다.");
+    }
+
+    function redo() {
+      if (!redoStack.length) return;
+      undoStack.push(cloneState(appState));
+      appState = redoStack.pop();
+      persistState();
+      renderAll();
+      showToast("다시 실행되었습니다.");
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("로컬 스토리지 저장 오류:", e);
+      }
+      if (db && !isRemoteUpdate) {
+        setSyncStatus("syncing", "저장 중...");
+        db.collection("timetables").doc(roomId).set({
+          payload: JSON.stringify(appState),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true })
+        .then(() => setSyncStatus("online", `동기화됨 (${roomId})`))
+        .catch((err) => {
+          console.error("Firestore 저장 실패:", err);
+          setSyncStatus("offline", "오프라인 저장");
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 3. Firebase 초기화 및 실시간 구독
+     *************************************************************************/
+    function initFirebase() {
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyDFPNQ0Qlr1gc_9cjA7KsV44LBL1KKQC4o",
+          authDomain: "study-planner-7a591.firebaseapp.com",
+          projectId: "study-planner-7a591",
+          storageBucket: "study-planner-7a591.firebasestorage.app",
+          messagingSenderId: "835390730740",
+          appId: "1:835390730740:web:15157e7416720106b109a1"
+        };
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        connectRoom(roomId);
+      } catch (e) {
+        console.warn("Firebase 초기화 실패, 로컬 모드로 동작:", e);
+        setSyncStatus("offline", "로컬 모드");
+      }
+    }
+
+    function connectRoom(newRoomId) {
+      roomId = (newRoomId || DEFAULT_ROOM_ID).trim();
+      localStorage.setItem(ROOM_STORAGE_KEY, roomId);
+      if (unsubscribeFirestore) unsubscribeFirestore();
+      if (!db) return;
+
+      setSyncStatus("syncing", "연결 중...");
+      unsubscribeFirestore = db.collection("timetables").doc(roomId).onSnapshot((doc) => {
+        if (doc.exists && doc.data().payload) {
+          try {
+            const remoteData = JSON.parse(doc.data().payload);
+            isRemoteUpdate = true;
+            appState = mergeWithDefaults(remoteData);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            renderAll();
+            isRemoteUpdate = false;
+            setSyncStatus("online", `동기화됨 (${roomId})`);
+          } catch (err) {
+            console.error("원격 데이터 파싱 오류:", err);
+          }
+        } else {
+          // 문서가 없으면 현재 로컬 상태를 최초 업로드
+          persistState();
+          setSyncStatus("online", `새 방 연결 (${roomId})`);
+        }
+      }, (err) => {
+        console.error("Firestore 구독 오류:", err);
+        setSyncStatus("offline", "연결 오류");
+      });
+    }
+
+    function mergeWithDefaults(loaded) {
+      const base = createInitialState();
+      const merged = {
+        ...base,
+        ...loaded,
+        terms: {
+          ...DEFAULT_TERMS,
+          ...(loaded.terms || {})
+        },
+        settings: {
+          ...base.settings,
+          ...(loaded.settings || {}),
+          periodTimes: {
+            ...DEFAULT_PERIOD_TIMES,
+            ...((loaded.settings && loaded.settings.periodTimes) || {})
+          }
+        }
+      };
+      // 기존 semesterGrid 데이터를 현재 activeTerm의 termGrids와 동기화 보정
+      const tKey = merged.activeTerm || "sem2";
+      if (!merged.termGrids) merged.termGrids = {};
+      if (!merged.termGrids[tKey] && merged.semesterGrid) {
+        merged.termGrids[tKey] = cloneState(merged.semesterGrid);
+      }
+      return merged;
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = "w-2 h-2 rounded-full " + (
+        state === "online" ? "bg-emerald-500" :
+        state === "syncing" ? "bg-amber-400 animate-pulse" : "bg-rose-500"
+      );
+    }
+
+    /*************************************************************************
+     * 4. 날짜 / 시간 계산 및 듀얼 하이라이트(오늘 / 다음 등교일) 알고리즘
+     *************************************************************************/
+    function formatDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateStr(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getMondayOfDate(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay(); // 0:일, 1:월 ... 6:토
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function timeToMinutes(hhmm) {
+      if (!hhmm) return 0;
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function isHolidayDate(dateStr) {
+      const d = parseDateStr(dateStr);
+      const dow = d.getDay();
+      if (dow === 0 || dow === 6) return { isHoliday: true, reason: dow === 0 ? "일요일" : "토요일" };
+      const found = (appState.holidays || []).find(h => h.date === dateStr);
+      if (found) return { isHoliday: true, reason: found.name || "휴무" };
+
+      // 방학 기간 자동 휴무 판별
+      const terms = appState.terms || DEFAULT_TERMS;
+      for (const term of Object.values(terms)) {
+        if (term.isVacation && term.start && term.end && dateStr >= term.start && dateStr <= term.end) {
+          return { isHoliday: true, reason: term.name || "방학" };
+        }
+      }
+      return { isHoliday: false, reason: "" };
+    }
+
+    // 정기고사 기간 여부 판별
+    function getExamPeriodForDate(dateStr) {
+      return (appState.exams || []).find(ex => {
+        const start = ex.date;
+        const end = ex.endDate || ex.date;
+        return dateStr >= start && dateStr <= end;
+      }) || null;
+    }
+
+    // 마지막 교시 종료 시각(분) 계산
+    function getSchoolEndMinutes() {
+      const maxP = Number(appState.settings.maxPeriods) || 7;
+      const pTime = appState.settings.periodTimes[maxP] || DEFAULT_PERIOD_TIMES[maxP];
+      return timeToMinutes(pTime.end);
+    }
+
+    // 듀얼 하이라이트 대상 날짜 계산:
+    // - 평일 등교일이고 하교 전이면 todayHighlightDate = 오늘, tomorrowHighlightDate = 다음 등교일
+    // - 하교 후이거나 오늘이 주말/휴무일이면 todayHighlightDate = null, tomorrowHighlightDate = 다가오는 첫 등교일
+    function computeHighlightDates(now) {
+      const todayStr = formatDateStr(now);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const endMins = getSchoolEndMinutes();
+      const todayHoliday = isHolidayDate(todayStr);
+
+      let todayHighlight = null;
+      let cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      if (!todayHoliday.isHoliday && nowMins <= endMins) {
+        todayHighlight = todayStr;
+        cursor.setDate(cursor.getDate() + 1);
+      } else {
+        // 하교 후이거나 휴무일이면 오늘 강조 해제, 내일부터 탐색
+        if (!todayHoliday.isHoliday && nowMins > endMins) {
+          cursor.setDate(cursor.getDate() + 1);
+        }
+      }
+
+      // 최대 30일 이내의 다음 등교일 찾기
+      let tomorrowHighlight = null;
+      for (let i = 0; i < 30; i++) {
+        const candStr = formatDateStr(cursor);
+        if (!isHolidayDate(candStr).isHoliday) {
+          tomorrowHighlight = candStr;
+          break;
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      return { todayHighlight, tomorrowHighlight, isAfterSchool: !todayHoliday.isHoliday && nowMins > endMins };
+    }
+
+    // 실시간 현재 교시 및 다음 교시 카운트다운 판별
+    function getLivePeriodStatus(now) {
+      const todayStr = formatDateStr(now);
+      const holidayInfo = isHolidayDate(todayStr);
+      if (holidayInfo.isHoliday) {
+        return { state: "holiday", label: `휴무일 (${holidayInfo.reason})`, title: "오늘은 등교하지 않는 날입니다. 다음 등교일 시간표를 미리 준비하세요!", countdown: "휴무일" };
+      }
+
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const maxP = Number(appState.settings.maxPeriods) || 7;
+      const lunchAfter = Number(appState.settings.lunchAfter) || 4;
+      const times = appState.settings.periodTimes;
+
+      // 시간표 슬롯 목록 구성
+      const slots = [];
+      for (let p = 1; p <= maxP; p++) {
+        if (times[p]) slots.push({ type: "period", period: p, name: `${p}교시`, start: timeToMinutes(times[p].start) * 60, end: timeToMinutes(times[p].end) * 60 });
+        if (p === lunchAfter && times.lunch) {
+          slots.push({ type: "lunch", period: "lunch", name: "점심시간", start: timeToMinutes(times.lunch.start) * 60, end: timeToMinutes(times.lunch.end) * 60 });
+        }
+      }
+
+      if (slots.length === 0) return { state: "idle", label: "일과 안내", title: "교시 시각을 설정하세요.", countdown: "--:--" };
+
+      if (nowSecs < slots[0].start) {
+        const diff = slots[0].start - nowSecs;
+        return {
+          state: "before",
+          label: "등교 · 아침 시간",
+          title: `1교시 시작 전입니다`,
+          countdown: `1교시까지 ${formatDuration(diff)}`
+        };
+      }
+
+      for (let i = 0; i < slots.length; i++) {
+        const s = slots[i];
+        if (nowSecs >= s.start && nowSecs < s.end) {
+          const remain = s.end - nowSecs;
+          const dayIdx = now.getDay() - 1;
+          let subjName = "";
+          if (s.type === "period" && dayIdx >= 0 && dayIdx <= 4) {
+            const cell = resolveCellData(todayStr, dayIdx, s.period);
+            const subj = getSubjectById(cell?.subjectId);
+            if (subj) subjName = ` · ${subj.name}${cell.roomOverride || subj.room ? ` (${cell.roomOverride || subj.room})` : ""}`;
+          }
+          return {
+            state: "active",
+            activePeriod: s.period,
+            label: s.type === "lunch" ? "🍱 점심시간" : `🔥 현재 ${s.name} 진행 중`,
+            title: `${s.name}${subjName}`,
+            countdown: `종료까지 ${formatDuration(remain)}`
+          };
+        }
+        // 쉬는 시간 판별
+        if (i < slots.length - 1 && nowSecs >= s.end && nowSecs < slots[i + 1].start) {
+          const next = slots[i + 1];
+          const remain = next.start - nowSecs;
+          return {
+            state: "break",
+            label: "☕ 쉬는 시간",
+            title: `다음은 ${next.name}입니다`,
+            countdown: `${next.name}까지 ${formatDuration(remain)}`
+          };
+        }
+      }
+
+      return {
+        state: "after",
+        label: "🌙 하교 완료",
+        title: "오늘 일과가 모두 끝났습니다. 내일 시간표가 강조됩니다.",
+        countdown: "일과 종료"
+      };
+    }
+
+    function formatDuration(totalSecs) {
+      const m = Math.floor(totalSecs / 60);
+      const s = totalSecs % 60;
+      if (m >= 60) {
+        const h = Math.floor(m / 60);
+        const rm = m % 60;
+        return `${h}시간 ${String(rm).padStart(2, "0")}분`;
+      }
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    /*************************************************************************
+     * 5. 시간표 계층 해석 (임시 변경 > 주간 > 월간 > 학기 기본)
+     *************************************************************************/
+    function getWeekKey(mondayDateObj) {
+      return formatDateStr(mondayDateObj);
+    }
+
+    function getMonthKey(dateStr) {
+      return dateStr.slice(0, 7); // YYYY-MM
+    }
+
+    function getActiveTemplateInfoForWeek(mondayDateObj) {
+      const wKey = getWeekKey(mondayDateObj);
+      const mKey = getMonthKey(wKey);
+      const activeTermObj = (appState.terms || DEFAULT_TERMS)[appState.activeTerm || "sem2"];
+      const termName = activeTermObj ? activeTermObj.name : "학기";
+      if (appState.weekGrids && appState.weekGrids[wKey]) {
+        return { scope: "week", label: "주간 변동 시간표 적용 중", key: wKey };
+      }
+      if (appState.monthGrids && appState.monthGrids[mKey]) {
+        return { scope: "month", label: "월간 변동 시간표 적용 중", key: mKey };
+      }
+      return { scope: "semester", label: `${termName} 기본 시간표`, key: "semester" };
+    }
+
+    function resolveCellData(dateStr, dayIdx, period) {
+      // 1순위: 특정 날짜 임시 변경(Override)
+      if (appState.dateOverrides?.[dateStr]?.[period]) {
+        return { ...appState.dateOverrides[dateStr][period], isOverride: true };
+      }
+      const key = `${dayIdx}-${period}`;
+      // 2순위: 해당 주간 템플릿
+      const wKey = formatDateStr(getMondayOfDate(parseDateStr(dateStr)));
+      if (appState.weekGrids?.[wKey]?.[key]) {
+        return { ...appState.weekGrids[wKey][key], source: "week" };
+      }
+      // 3순위: 해당 월간 템플릿
+      const mKey = getMonthKey(dateStr);
+      if (appState.monthGrids?.[mKey]?.[key]) {
+        return { ...appState.monthGrids[mKey][key], source: "month" };
+      }
+      // 4순위: 선택된 학기/방학 기본 시간표
+      const tKey = appState.activeTerm || "sem2";
+      const baseGrid = appState.termGrids?.[tKey] || appState.semesterGrid || {};
+      if (baseGrid[key]) {
+        return { ...baseGrid[key], source: "semester" };
+      }
+      return null;
+    }
+
+    function getSubjectById(id) {
+      if (!id) return null;
+      return appState.subjects.find(s => s.id === id) || null;
+    }
+
+    function getUnitInfo(subject, unitId) {
+      if (!subject || !unitId || !subject.syllabus) return null;
+      return subject.syllabus.find(u => u.id === unitId) || null;
+    }
+
+    /*************************************************************************
+     * 6. 메인 렌더링 함수들
+     *************************************************************************/
+    function renderAll() {
+      document.documentElement.setAttribute("data-theme", appState.theme || "light");
+      document.getElementById("btnUndo").disabled = undoStack.length === 0;
+      document.getElementById("btnRedo").disabled = redoStack.length === 0;
+
+      const btnTimes = document.getElementById("btnToggleTimes");
+      btnTimes.textContent = `🕒 교시 시각: ${appState.settings.showTimes ? "ON" : "OFF"}`;
+
+      const btnLunch = document.getElementById("btnToggleLunch");
+      btnLunch.textContent = `🍱 급식 메뉴: ${appState.settings.showLunchMenu !== false ? "ON" : "OFF"}`;
+
+      const btnMemos = document.getElementById("btnToggleMemos");
+      btnMemos.textContent = `📝 과목 메모: ${appState.settings.showAllMemos ? "펼침" : "접힘"}`;
+
+      renderTermSelector();
+      renderWeekBar();
+      renderTimetableGrid();
+      renderExamSummary();
+      renderSubjectStatsAndMiniEvents();
+      updateLiveClockUI();
+    }
+
+    function renderTermSelector() {
+      const sel = document.getElementById("termSelector");
+      const terms = appState.terms || DEFAULT_TERMS;
+      sel.innerHTML = Object.values(terms).map(t =>
+        `<option value="${t.id}">${escapeHtml(t.name)}</option>`
+      ).join("");
+      sel.value = appState.activeTerm || "sem2";
+    }
+
+    function renderWeekBar() {
+      const mon = currentWeekMonday;
+      const fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4);
+      const weekNum = Math.ceil(mon.getDate() / 7);
+      document.getElementById("weekRangeLabel").textContent =
+        `${mon.getFullYear()}년 ${mon.getMonth() + 1}월 ${weekNum}주차 (${mon.getMonth() + 1}/${mon.getDate()} ~ ${fri.getMonth() + 1}/${fri.getDate()})`;
+
+      const tplInfo = getActiveTemplateInfoForWeek(mon);
+      const badge = document.getElementById("activeTemplateBadge");
+      badge.textContent = tplInfo.label;
+      document.getElementById("templateSelector").value = tplInfo.scope;
+    }
+
+    function renderTimetableGrid() {
+      const now = new Date();
+      const { todayHighlight, tomorrowHighlight, isAfterSchool } = computeHighlightDates(now);
+      const liveStatus = getLivePeriodStatus(now);
+
+      // 상단 하이라이트 범례 업데이트
+      document.getElementById("todayHighlightLabel").textContent = todayHighlight
+        ? `오늘 강조: ${todayHighlight.slice(5).replace("-", "/")} (${DAYS[parseDateStr(todayHighlight).getDay() - 1]})`
+        : "오늘 강조: 없음 (하교 후/휴무일)";
+      document.getElementById("tomorrowHighlightLabel").textContent = tomorrowHighlight
+        ? `다음 등교일 강조: ${tomorrowHighlight.slice(5).replace("-", "/")} (${DAYS[parseDateStr(tomorrowHighlight).getDay() - 1]})`
+        : "다음 등교일 강조: 없음";
+
+      // 하교 후 다음 등교일 준비물 및 1교시 한 줄 요약 배너 업데이트
+      updateAfterSchoolSummaryBanner(tomorrowHighlight, isAfterSchool || liveStatus.state === "holiday");
+
+      // 5일치 날짜 객체 계산
+      const weekDates = DAYS.map((dayName, idx) => {
+        const d = new Date(currentWeekMonday.getFullYear(), currentWeekMonday.getMonth(), currentWeekMonday.getDate() + idx);
+        const dateStr = formatDateStr(d);
+        const holiday = isHolidayDate(dateStr);
+        const specialEvent = appState.specialDayEvents?.[dateStr] || "";
+        const examPeriod = getExamPeriodForDate(dateStr);
+        return { dayName, idx, dateObj: d, dateStr, holiday, specialEvent, examPeriod };
+      });
+
+      // 1) THEAD 렌더링 (요일 헤더 클릭 시 휴무일 & 특별일정 관리 팝업 오픈)
+      const headRow = document.getElementById("timetableHeadRow");
+      let headHtml = `<th class="w-20 sm:w-24 py-3 px-2 text-center font-bold theme-sub border-r theme-border">교시</th>`;
+      weekDates.forEach(wd => {
+        const isTodayCol = wd.dateStr === todayHighlight;
+        const isTomorrowCol = wd.dateStr === tomorrowHighlight;
+        const colClass = isTodayCol ? "col-today-head" : isTomorrowCol ? "col-tomorrow-head" : "";
+        const badgeHtml = isTodayCol
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">오늘</span>`
+          : isTomorrowCol
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white">내일</span>`
+          : wd.holiday.isHoliday
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500 text-white">${escapeHtml(wd.holiday.reason)}</span>`
+          : wd.examPeriod
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-600 text-white">시험기간</span>`
+          : "";
+
+        headHtml += `
+          <th onclick="openDayManageModal('${wd.dateStr}', ${wd.idx})" title="클릭하여 휴무일 또는 특별 일정(모의고사·예비소집 등) 등록"
+            class="py-2.5 px-2 text-center border-r last:border-r-0 theme-border cursor-pointer hover:brightness-95 transition ${colClass}">
+            <div class="flex items-center justify-center gap-0.5 font-bold text-sm flex-wrap">
+              <span>${wd.dayName}</span>
+              ${badgeHtml}
+            </div>
+            <div class="text-[11px] font-normal theme-muted mt-0.5">
+              ${wd.dateObj.getMonth() + 1}/${wd.dateObj.getDate()}
+            </div>
+            ${wd.specialEvent ? `
+              <div class="mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 truncate">
+                📌 ${escapeHtml(wd.specialEvent)}
+              </div>
+            ` : ""}
+          </th>
+        `;
+      });
+      headRow.innerHTML = headHtml;
+
+      // 2) TBODY 렌더링 (연강 병합 rowspan 및 점심시간 위치 반영)
+      const tbody = document.getElementById("timetableBody");
+      const maxP = Number(appState.settings.maxPeriods) || 7;
+      const lunchAfter = Number(appState.settings.lunchAfter) || 4;
+      const times = appState.settings.periodTimes;
+      const showTimes = appState.settings.showTimes;
+      const showLunchMenu = appState.settings.showLunchMenu !== false;
+      const showAllMemos = appState.settings.showAllMemos;
+
+      // 연강으로 인해 다음 교시에서 건너뛸 칸 추적: skipMap["dayIdx-period"] = true
+      const skipMap = {};
+      let bodyHtml = "";
+
+      for (let p = 1; p <= maxP; p++) {
+        const pTime = times[p] || DEFAULT_PERIOD_TIMES[p];
+        bodyHtml += `<tr class="group">`;
+        bodyHtml += `
+          <td class="py-2 px-1.5 text-center border-r theme-border theme-sub align-middle">
+            <div class="font-bold text-xs sm:text-sm">${p}교시</div>
+            ${showTimes && pTime ? `<div class="text-[10px] theme-muted font-mono mt-0.5">${pTime.start}<br/>~${pTime.end}</div>` : ""}
+          </td>
+        `;
+
+        weekDates.forEach(wd => {
+          const skipKey = `${wd.idx}-${p}`;
+          if (skipMap[skipKey]) return;
+
+          const isTodayCol = wd.dateStr === todayHighlight;
+          const isTomorrowCol = wd.dateStr === tomorrowHighlight;
+          const colClass = isTodayCol ? "col-today" : isTomorrowCol ? "col-tomorrow" : "";
+
+          // 휴무일인 경우: 상단 요일 배지에 휴무명이 있으므로 하단 교시 칸은 깔끔한 공란 처리
+          if (wd.holiday.isHoliday) {
+            bodyHtml += `
+              <td class="p-1.5 border-r last:border-r-0 theme-border align-middle ${colClass}">
+                <div class="h-full min-h-[68px] rounded-xl bg-black/[0.02] dark:bg-white/[0.02]"></div>
+              </td>
+            `;
+            return;
+          }
+
+          const cell = resolveCellData(wd.dateStr, wd.idx, p);
+          const subj = getSubjectById(cell?.subjectId);
+
+          // 연강(블록 수업) 확인: 점심시간 바로 앞 교시가 아니고, 다음 교시가 존재할 때
+          let rowSpan = 1;
+          if (cell?.mergeNext && p < maxP && p !== lunchAfter) {
+            const nextCell = resolveCellData(wd.dateStr, wd.idx, p + 1);
+            if (nextCell && nextCell.subjectId === cell.subjectId) {
+              rowSpan = 2;
+              skipMap[`${wd.idx}-${p + 1}`] = true;
+            }
+          }
+
+          // 현재 실시간 진행 중인 교시인지 확인
+          const isCurrentActiveCell =
+            wd.dateStr === formatDateStr(now) &&
+            liveStatus.state === "active" &&
+            (liveStatus.activePeriod === p || (rowSpan === 2 && liveStatus.activePeriod === p + 1));
+
+          // 스왑 선택된 칸인지 확인
+          const isSwapSelected = swapSource && swapSource.dateStr === wd.dateStr && swapSource.period === p;
+
+          // 해당 날짜·교시의 상세 진도 및 수행평가 정보
+          const detailKey = `${wd.dateStr}_${p}`;
+          const detail = appState.cellDetails?.[detailKey] || {};
+          const unit = getUnitInfo(subj, detail.unitId);
+          const roomText = cell?.roomOverride || subj?.room || "";
+
+          if (!subj) {
+            bodyHtml += `
+              <td rowspan="${rowSpan}" onclick="onCellClick('${wd.dateStr}', ${wd.idx}, ${p})"
+                class="p-1.5 border-r last:border-r-0 theme-border align-top cursor-pointer ${colClass} ${isSwapSelected ? "ring-2 ring-amber-500" : ""}">
+                <div class="h-full min-h-[68px] rounded-xl border border-dashed theme-border flex items-center justify-center text-[11px] theme-muted opacity-40 hover:opacity-100 transition">
+                  + 배정
+                </div>
+              </td>
+            `;
+            return;
+          }
+
+          bodyHtml += `
+            <td rowspan="${rowSpan}" onclick="onCellClick('${wd.dateStr}', ${wd.idx}, ${p})"
+              class="p-1.5 border-r last:border-r-0 theme-border align-top cursor-pointer transition ${colClass}">
+              <div class="h-full min-h-[${rowSpan === 2 ? "148px" : "68px"}] rounded-xl p-2 border transition relative flex flex-col justify-between gap-1 hover:brightness-95 ${isCurrentActiveCell ? "current-period-cell" : ""} ${isSwapSelected ? "ring-2 ring-amber-500 scale-[0.98]" : ""}"
+                style="background-color: ${subj.color}15; border-color: ${subj.color}55;">
+                
+                <!-- 상단: 과목명 + 이동교실 + 임시변경/연강 배지 -->
+                <div>
+                  <div class="flex items-start justify-between gap-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${subj.color};"></span>
+                      <span class="font-bold text-xs sm:text-[13px] leading-tight">${subj.name}</span>
+                      ${rowSpan === 2 ? `<span class="px-1 py-0.2 rounded text-[9px] font-bold text-white" style="background-color: ${subj.color};">연강</span>` : ""}
+                    </div>
+                    ${cell.isOverride ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500 text-white shrink-0">변경</span>` : ""}
+                  </div>
+
+                  ${roomText ? `<div class="text-[10px] theme-muted font-medium mt-0.5">📍 ${roomText}</div>` : ""}
+                </div>
+
+                <!-- 중단: 연결된 3단 계층 단원 진도 -->
+                ${unit ? `
+                  <div class="px-1.5 py-1 rounded-lg bg-white/70 dark:bg-slate-900/60 border theme-border text-[10px] leading-snug">
+                    <div class="flex items-center gap-1 font-semibold">
+                      <span>${unit.status === "completed" ? "✅" : unit.status === "in_progress" ? "📖" : "▫️"}</span>
+                      <span class="truncate">${unit.minor || unit.mid || unit.major}</span>
+                    </div>
+                  </div>
+                ` : ""}
+
+                <!-- 소규모 이벤트 (수행평가·쪽지시험·준비물) -->
+                ${detail.eventType && detail.eventTitle ? `
+                  <div class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 truncate">
+                    ${detail.eventType === "수행평가" ? "📝" : detail.eventType === "쪽지시험" ? "✍️" : "🎒"} ${detail.eventTitle}
+                  </div>
+                ` : ""}
+
+                <!-- 하단: 과목 메모 (토글 제어) -->
+                ${showAllMemos && subj.memo ? `
+                  <div class="text-[10px] theme-muted truncate pt-0.5 border-t border-black/5 dark:border-white/10">
+                    💬 ${subj.memo}
+                  </div>
+                ` : ""}
+              </div>
+            </td>
+          `;
+        });
+
+        bodyHtml += `</tr>`;
+
+        // 점심시간 행 삽입 (급식 메뉴 보이기/감추기 토글 지원)
+        if (p === lunchAfter) {
+          const lTime = times.lunch || DEFAULT_PERIOD_TIMES.lunch;
+          const isLunchActive = liveStatus.state === "active" && liveStatus.activePeriod === "lunch";
+
+          if (!showLunchMenu) {
+            bodyHtml += `
+              <tr class="theme-sub">
+                <td class="py-2 px-1.5 text-center border-r theme-border font-bold text-xs">
+                  🍱 점심
+                  ${showTimes && lTime ? `<div class="text-[10px] font-normal theme-muted font-mono">${lTime.start}~${lTime.end}</div>` : ""}
+                </td>
+                <td colspan="5" class="py-2 px-3 text-center text-xs font-semibold theme-muted ${isLunchActive ? "ring-2 ring-amber-400 bg-amber-500/10 text-amber-600" : ""}">
+                  점심시간 및 휴식 ${showTimes && lTime ? `(${lTime.start} ~ ${lTime.end})` : ""}
+                </td>
+              </tr>
+            `;
+          } else {
+            bodyHtml += `
+              <tr class="theme-sub">
+                <td class="py-2 px-1.5 text-center border-r theme-border font-bold text-xs align-middle">
+                  🍱 점심
+                  ${showTimes && lTime ? `<div class="text-[10px] font-normal theme-muted font-mono">${lTime.start}~${lTime.end}</div>` : ""}
+                </td>
+                ${weekDates.map(wd => {
+                  const isTodayCol = wd.dateStr === todayHighlight;
+                  const isTomorrowCol = wd.dateStr === tomorrowHighlight;
+                  const colClass = isTodayCol ? "col-today" : isTomorrowCol ? "col-tomorrow" : "";
+                  if (wd.holiday.isHoliday) {
+                    return `<td class="p-1.5 border-r last:border-r-0 theme-border ${colClass}"></td>`;
+                  }
+                  const mealText = appState.lunchMenus?.[wd.dateStr] || "";
+                  return `
+                    <td class="p-1.5 border-r last:border-r-0 theme-border align-top ${colClass} ${isLunchActive && isTodayCol ? "ring-2 ring-amber-400" : ""}">
+                      <textarea rows="2"
+                        onchange="saveLunchMenu('${wd.dateStr}', this.value)"
+                        placeholder="급식 메뉴 입력..."
+                        class="w-full bg-transparent text-[10px] leading-snug resize-none focus:outline-none focus:bg-white/70 dark:focus:bg-slate-800/70 rounded-lg p-1 theme-muted focus:text-current transition">${escapeHtml(mealText)}</textarea>
+                    </td>
+                  `;
+                }).join("")}
+              </tr>
+            `;
+          }
+        }
+      }
+      tbody.innerHTML = bodyHtml;
+
+      // 3) TFOOT 렌더링 (요일별 하단 비고란)
+      const footRow = document.getElementById("timetableFootRow");
+      let footHtml = `<td class="py-2.5 px-1.5 text-center font-bold text-xs border-r theme-border">📌 비고</td>`;
+      weekDates.forEach(wd => {
+        const noteVal = appState.dayNotes?.[wd.dateStr] || "";
+        const isTodayCol = wd.dateStr === todayHighlight;
+        const isTomorrowCol = wd.dateStr === tomorrowHighlight;
+        const colClass = isTodayCol ? "col-today" : isTomorrowCol ? "col-tomorrow" : "";
+
+        footHtml += `
+          <td class="p-1.5 border-r last:border-r-0 theme-border align-top ${colClass}">
+            <textarea rows="2"
+              onchange="saveDayNote('${wd.dateStr}', this.value)"
+              placeholder="준비물·가정통신문·하교 후 일정"
+              class="w-full bg-transparent text-[11px] leading-snug resize-none focus:outline-none focus:bg-white/60 dark:focus:bg-slate-800/60 rounded-lg p-1 theme-muted focus:text-current transition">${escapeHtml(noteVal)}</textarea>
+          </td>
+        `;
+      });
+      footRow.innerHTML = footHtml;
+    }
+
+    function renderExamSummary() {
+      const container = document.getElementById("examSummaryList");
+      const exams = [...(appState.exams || [])].sort((a, b) => a.date.localeCompare(b.date));
+      if (!exams.length) {
+        container.innerHTML = `<p class="text-xs theme-muted py-2">등록된 정기고사 일정이 없습니다. 우측 상단 버튼으로 시험일과 시험범위를 추가해 보세요.</p>`;
+        return;
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      container.innerHTML = exams.map(ex => {
+        const target = parseDateStr(ex.date);
+        const diffDays = Math.round((target - today) / 86400000);
+        const dBadge = diffDays === 0 ? "D-Day" : diffDays > 0 ? `D-${diffDays}` : `D+${Math.abs(diffDays)}`;
+        const badgeColor = diffDays >= 0 && diffDays <= 14 ? "bg-rose-500 text-white" : "bg-blue-600 text-white";
+
+        return `
+          <div class="p-2 rounded-xl theme-sub border theme-border flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${badgeColor}">${dBadge}</span>
+                <span class="text-xs font-bold truncate">${escapeHtml(ex.title)}</span>
+                <span class="text-[10px] theme-muted">(${ex.date})</span>
+              </div>
+              ${ex.scope ? `<p class="text-[11px] theme-muted truncate mt-0.5">${escapeHtml(ex.scope)}</p>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 교과별 누적 수업 시수 자동 집계 (학기 시작일 ~ 오늘까지 휴무일 제외한 실제 진행 시수)
+    function computeCumulativeSubjectHours() {
+      const counts = {};
+      appState.subjects.forEach(s => { counts[s.id] = 0; });
+
+      const startStr = appState.settings.semesterStart;
+      if (!startStr) return counts;
+
+      const start = parseDateStr(startStr);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const maxP = Number(appState.settings.maxPeriods) || 7;
+
+      // 과도한 루프 방지를 위해 최대 220일 범위 제한
+      let cursor = new Date(start.getTime());
+      let guard = 0;
+      while (cursor <= today && guard < 220) {
+        const dStr = formatDateStr(cursor);
+        const dow = cursor.getDay();
+        if (dow >= 1 && dow <= 5 && !isHolidayDate(dStr).isHoliday) {
+          const dayIdx = dow - 1;
+          for (let p = 1; p <= maxP; p++) {
+            const cell = resolveCellData(dStr, dayIdx, p);
+            if (cell?.subjectId && counts[cell.subjectId] !== undefined) {
+              counts[cell.subjectId]++;
+            }
+          }
+        }
+        cursor.setDate(cursor.getDate() + 1);
+        guard++;
+      }
+      return counts;
+    }
+
+    function renderSubjectStatsAndMiniEvents() {
+      // 1) 과목별 누적 시수 및 현재 학습 중 단원
+      const statsGrid = document.getElementById("subjectStatsGrid");
+      const counts = computeCumulativeSubjectHours();
+
+      statsGrid.innerHTML = appState.subjects.map(sub => {
+        const inProg = (sub.syllabus || []).find(u => u.status === "in_progress");
+        const completedCount = (sub.syllabus || []).filter(u => u.status === "completed").length;
+        const totalUnits = (sub.syllabus || []).length;
+
+        return `
+          <div class="p-2.5 rounded-xl border theme-border theme-sub flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${sub.color};"></span>
+                <span class="text-xs font-bold truncate">${escapeHtml(sub.name)}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/80 dark:bg-slate-800 border theme-border shrink-0">
+                누적 ${counts[sub.id] || 0}차시
+              </span>
+            </div>
+            <div class="text-[11px] theme-muted truncate">
+              ${inProg ? `📖 ${escapeHtml(inProg.minor || inProg.mid || inProg.major)}` : totalUnits > 0 ? `진도 완료 ${completedCount}/${totalUnits}` : "등록된 목차 없음"}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 2) 다가오는 수행평가 / 쪽지시험 목록
+      const miniContainer = document.getElementById("upcomingMiniEvents");
+      const todayStr = formatDateStr(new Date());
+      const events = [];
+
+      Object.entries(appState.cellDetails || {}).forEach(([key, val]) => {
+        if (val.eventType && val.eventTitle) {
+          const [dStr, pStr] = key.split("_");
+          if (dStr >= todayStr) {
+            const dObj = parseDateStr(dStr);
+            const dayIdx = dObj.getDay() - 1;
+            const cell = dayIdx >= 0 && dayIdx <= 4 ? resolveCellData(dStr, dayIdx, Number(pStr)) : null;
+            const subj = getSubjectById(cell?.subjectId);
+            events.push({ dateStr: dStr, period: pStr, subjName: subj?.name || "수업", color: subj?.color || "#64748b", ...val });
+          }
+        }
+      });
+
+      events.sort((a, b) => a.dateStr.localeCompare(b.dateStr) || Number(a.period) - Number(b.period));
+
+      if (!events.length) {
+        miniContainer.innerHTML = `<p class="text-xs theme-muted py-4 text-center">예정된 수행평가나 쪽지시험이 없습니다.<br/>시간표 칸을 클릭해 일정을 등록할 수 있습니다.</p>`;
+      } else {
+        miniContainer.innerHTML = events.map(ev => `
+          <div class="p-2.5 rounded-xl border theme-border theme-sub flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${ev.color};"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(ev.eventTitle)}</div>
+                <div class="text-[10px] theme-muted">${ev.dateStr} · ${ev.period}교시 (${escapeHtml(ev.subjName)})</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 shrink-0">${escapeHtml(ev.eventType)}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function updateLiveClockUI() {
+      const now = new Date();
+      const dayName = ["일", "월", "화", "수", "목", "금", "토"][now.getDay()];
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      const subEl = document.getElementById("liveClockSubtitle");
+      if (subEl) {
+        subEl.textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${dayName}) ${hh}:${mm}:${ss}`;
+      }
+
+      const status = getLivePeriodStatus(now);
+      const pillEl = document.getElementById("statusPill");
+      const titleEl = document.getElementById("liveStatusTitle");
+      const cdEl = document.getElementById("liveCountdown");
+      if (pillEl) pillEl.textContent = status.label;
+      if (titleEl) titleEl.textContent = status.title;
+      if (cdEl) cdEl.textContent = status.countdown;
+    }
+
+    function updateAfterSchoolSummaryBanner(tomorrowDateStr, shouldShow) {
+      const bar = document.getElementById("afterSchoolSummaryBar");
+      const textEl = document.getElementById("afterSchoolSummaryText");
+      if (!bar || !textEl) return;
+
+      if (!shouldShow || !tomorrowDateStr) {
+        bar.classList.add("hidden");
+        return;
+      }
+
+      const dObj = parseDateStr(tomorrowDateStr);
+      const dayIdx = dObj.getDay() - 1;
+      if (dayIdx < 0 || dayIdx > 4) {
+        bar.classList.add("hidden");
+        return;
+      }
+
+      const firstCell = resolveCellData(tomorrowDateStr, dayIdx, 1);
+      const firstSubj = getSubjectById(firstCell?.subjectId);
+      const firstInfo = firstSubj
+        ? `1교시 ${firstSubj.name}(${firstCell?.roomOverride || firstSubj.room || "본교실"})`
+        : "1교시 미배정";
+
+      const prepItems = [];
+      const maxP = Number(appState.settings.maxPeriods) || 7;
+      for (let p = 1; p <= maxP; p++) {
+        const c = resolveCellData(tomorrowDateStr, dayIdx, p);
+        const s = getSubjectById(c?.subjectId);
+        if (s?.memo) prepItems.push(`${s.name}: ${s.memo}`);
+        const det = appState.cellDetails?.[`${tomorrowDateStr}_${p}`];
+        if (det?.eventType && det?.eventTitle) prepItems.push(`[${det.eventType}] ${det.eventTitle}`);
+      }
+      if (appState.dayNotes?.[tomorrowDateStr]) {
+        prepItems.push(`비고: ${appState.dayNotes[tomorrowDateStr]}`);
+      }
+
+      const summary = prepItems.length > 0
+        ? `내일(${tomorrowDateStr.slice(5)} ${DAYS[dayIdx]}) ${firstInfo} · 챙길 것: ${prepItems.slice(0, 3).join(" / ")}`
+        : `내일(${tomorrowDateStr.slice(5)} ${DAYS[dayIdx]}) ${firstInfo} · 특이 준비물 없음`;
+
+      textEl.textContent = summary;
+      bar.classList.remove("hidden");
+    }
+
+    /*************************************************************************
+     * 8. 인터랙션 핸들러 (교시 클릭, 원클릭 스왑, 주차 이동, 템플릿 전환)
+     *************************************************************************/
+    function onCellClick(dateStr, dayIdx, period) {
+      // 원클릭 수업 교체(스왑) 모드 처리
+      if (swapMode) {
+        if (!swapSource) {
+          swapSource = { dateStr, dayIdx, period };
+          document.getElementById("swapBannerText").textContent =
+            `선택됨: [${dateStr} (${DAYS[dayIdx]}) ${period}교시] → 맞바꿀 두 번째 수업 칸을 클릭하세요!`;
+          renderTimetableGrid();
+          return;
+        } else {
+          if (swapSource.dateStr === dateStr && swapSource.period === period) {
+            swapSource = null;
+            document.getElementById("swapBannerText").textContent = "교체할 첫 번째 수업 칸을 클릭하세요.";
+            renderTimetableGrid();
+            return;
+          }
+          performCellSwap(swapSource, { dateStr, dayIdx, period });
+          toggleSwapMode(false);
+          return;
+        }
+      }
+
+      // 일반 모드: 교시 상세 편집 모달 열기
+      activeEditCellContext = { dateStr, dayIdx, period };
+      const cell = resolveCellData(dateStr, dayIdx, period);
+      const detail = appState.cellDetails?.[`${dateStr}_${period}`] || {};
+
+      document.getElementById("cellModalDateBadge").textContent = `${dateStr} (${DAYS[dayIdx]}) ${period}교시`;
+
+      // 과목 드롭다운 채우기
+      const subSelect = document.getElementById("cellSubjectSelect");
+      subSelect.innerHTML = `<option value="">-- 공강 / 배정 없음 --</option>` +
+        appState.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.room || "교실미지정")})</option>`).join("");
+      subSelect.value = cell?.subjectId || "";
+
+      document.getElementById("cellScopeSelect").value = "override";
+      document.getElementById("cellMergeNext").checked = Boolean(cell?.mergeNext);
+      document.getElementById("cellRoomOverride").value = cell?.roomOverride || "";
+      document.getElementById("overrideResetRow").classList.toggle("hidden", !cell?.isOverride);
+
+      document.getElementById("cellEventType").value = detail.eventType || "";
+      document.getElementById("cellEventTitle").value = detail.eventTitle || "";
+
+      populateCellSyllabusOptions(cell?.subjectId, detail.unitId);
+      openModal("cellModal");
+    }
+
+    function onCellSubjectChange() {
+      const subId = document.getElementById("cellSubjectSelect").value;
+      populateCellSyllabusOptions(subId, "");
+    }
+
+    function populateCellSyllabusOptions(subjectId, selectedUnitId) {
+      const subj = getSubjectById(subjectId);
+      const unitSelect = document.getElementById("cellUnitSelect");
+      const memoInput = document.getElementById("cellSubjectMemo");
+      document.getElementById("cellUnitStatusSelect").value = "";
+
+      if (!subj) {
+        unitSelect.innerHTML = `<option value="">-- 과목을 먼저 선택하세요 --</option>`;
+        memoInput.value = "";
+        return;
+      }
+
+      memoInput.value = subj.memo || "";
+      const units = subj.syllabus || [];
+      unitSelect.innerHTML = `<option value="">-- 연결할 단원 선택 (선택 사항) --</option>` +
+        units.map(u => {
+          const icon = u.status === "completed" ? "✅" : u.status === "in_progress" ? "📖" : "▫️";
+          const label = [u.major, u.mid, u.minor].filter(Boolean).join(" > ");
+          return `<option value="${u.id}">${icon} ${escapeHtml(label)}</option>`;
+        }).join("");
+      unitSelect.value = selectedUnitId || "";
+    }
+
+    function saveCellModal() {
+      if (!activeEditCellContext) return;
+      const { dateStr, dayIdx, period } = activeEditCellContext;
+      const subjectId = document.getElementById("cellSubjectSelect").value;
+      const scope = document.getElementById("cellScopeSelect").value;
+      const mergeNext = document.getElementById("cellMergeNext").checked;
+      const roomOverride = document.getElementById("cellRoomOverride").value.trim();
+
+      const unitId = document.getElementById("cellUnitSelect").value;
+      const unitStatus = document.getElementById("cellUnitStatusSelect").value;
+      const eventType = document.getElementById("cellEventType").value;
+      const eventTitle = document.getElementById("cellEventTitle").value.trim();
+      const subjectMemo = document.getElementById("cellSubjectMemo").value.trim();
+
+      commitChange((state) => {
+        const newCellObj = subjectId ? { subjectId, mergeNext, roomOverride } : null;
+        const gridKey = `${dayIdx}-${period}`;
+
+        if (scope === "override") {
+          if (!state.dateOverrides[dateStr]) state.dateOverrides[dateStr] = {};
+          if (newCellObj) state.dateOverrides[dateStr][period] = newCellObj;
+          else state.dateOverrides[dateStr][period] = { subjectId: "" };
+        } else if (scope === "week") {
+          const wKey = formatDateStr(getMondayOfDate(parseDateStr(dateStr)));
+          if (!state.weekGrids[wKey]) state.weekGrids[wKey] = {};
+          if (newCellObj) state.weekGrids[wKey][gridKey] = newCellObj;
+          else delete state.weekGrids[wKey][gridKey];
+        } else if (scope === "month") {
+          const mKey = getMonthKey(dateStr);
+          if (!state.monthGrids[mKey]) state.monthGrids[mKey] = {};
+          if (newCellObj) state.monthGrids[mKey][gridKey] = newCellObj;
+          else delete state.monthGrids[mKey][gridKey];
+        } else if (scope === "semester") {
+          const tKey = state.activeTerm || "sem2";
+          if (!state.termGrids) state.termGrids = {};
+          if (!state.termGrids[tKey]) state.termGrids[tKey] = cloneState(state.semesterGrid || {});
+          if (newCellObj) {
+            state.termGrids[tKey][gridKey] = newCellObj;
+            state.semesterGrid[gridKey] = newCellObj;
+          } else {
+            delete state.termGrids[tKey][gridKey];
+            delete state.semesterGrid[gridKey];
+          }
+        }
+
+        // 단원 진도 및 소규모 이벤트 저장
+        const detailKey = `${dateStr}_${period}`;
+        if (unitId || (eventType && eventTitle)) {
+          state.cellDetails[detailKey] = { unitId, eventType, eventTitle };
+        } else {
+          delete state.cellDetails[detailKey];
+        }
+
+        // 단원 상태 업데이트 및 과목 메모 업데이트
+        if (subjectId) {
+          const subj = state.subjects.find(s => s.id === subjectId);
+          if (subj) {
+            subj.memo = subjectMemo;
+            if (unitId && unitStatus) {
+              const unit = (subj.syllabus || []).find(u => u.id === unitId);
+              if (unit) unit.status = unitStatus;
+            }
+          }
+        }
+      });
+
+      closeModal("cellModal");
+      showToast("수업 정보가 저장되었습니다.");
+    }
+
+    function clearCellOverride() {
+      if (!activeEditCellContext) return;
+      const { dateStr, period } = activeEditCellContext;
+      commitChange((state) => {
+        if (state.dateOverrides?.[dateStr]) {
+          delete state.dateOverrides[dateStr][period];
+        }
+      });
+      closeModal("cellModal");
+      showToast("임시 변경이 해제되었습니다.");
+    }
+
+    function toggleSwapMode(forceVal) {
+      swapMode = typeof forceVal === "boolean" ? forceVal : !swapMode;
+      swapSource = null;
+      const btn = document.getElementById("btnSwapMode");
+      const banner = document.getElementById("swapBanner");
+      if (swapMode) {
+        btn.classList.add("bg-amber-500", "text-white", "border-amber-500");
+        banner.classList.remove("hidden");
+        document.getElementById("swapBannerText").textContent =
+          "교체할 첫 번째 수업 칸을 클릭하세요. (선택한 두 수업이 임시 변경으로 맞바뀝니다)";
+      } else {
+        btn.classList.remove("bg-amber-500", "text-white", "border-amber-500");
+        banner.classList.add("hidden");
+      }
+      renderTimetableGrid();
+    }
+
+    function performCellSwap(src, dst) {
+      const cellA = resolveCellData(src.dateStr, src.dayIdx, src.period);
+      const cellB = resolveCellData(dst.dateStr, dst.dayIdx, dst.period);
+
+      commitChange((state) => {
+        if (!state.dateOverrides[src.dateStr]) state.dateOverrides[src.dateStr] = {};
+        if (!state.dateOverrides[dst.dateStr]) state.dateOverrides[dst.dateStr] = {};
+
+        state.dateOverrides[src.dateStr][src.period] = cellB
+          ? { subjectId: cellB.subjectId, roomOverride: cellB.roomOverride || "" }
+          : { subjectId: "" };
+
+        state.dateOverrides[dst.dateStr][dst.period] = cellA
+          ? { subjectId: cellA.subjectId, roomOverride: cellA.roomOverride || "" }
+          : { subjectId: "" };
+      });
+
+      showToast(`${DAYS[src.dayIdx]} ${src.period}교시 ↔ ${DAYS[dst.dayIdx]} ${dst.period}교시 수업이 교체되었습니다!`);
+    }
+
+    function saveDayNote(dateStr, text) {
+      commitChange((state) => {
+        if (text.trim()) state.dayNotes[dateStr] = text.trim();
+        else delete state.dayNotes[dateStr];
+      }, true);
+    }
+
+    function saveLunchMenu(dateStr, text) {
+      commitChange((state) => {
+        if (!state.lunchMenus) state.lunchMenus = {};
+        if (text.trim()) state.lunchMenus[dateStr] = text.trim();
+        else delete state.lunchMenus[dateStr];
+      }, true);
+    }
+
+    function onChangeActiveTerm(termId) {
+      commitChange((state) => {
+        state.activeTerm = termId;
+        const term = (state.terms || DEFAULT_TERMS)[termId];
+        if (term && term.start && !term.isVacation) {
+          state.settings.semesterStart = term.start;
+        }
+      });
+      const term = (appState.terms || DEFAULT_TERMS)[termId];
+      if (term) showToast(`[${term.name}] 시간표로 전환되었습니다.`);
+    }
+
+    // 요일 헤더 클릭 시 휴무일 & 특별일정 관리 모달
+    function openDayManageModal(dateStr, dayIdx) {
+      activeDayModalDate = dateStr;
+      document.getElementById("dayModalDateBadge").textContent = `${dateStr} (${DAYS[dayIdx]})`;
+
+      const manualHoliday = (appState.holidays || []).find(h => h.date === dateStr);
+      const chk = document.getElementById("dayModalIsHoliday");
+      const nameInp = document.getElementById("dayModalHolidayName");
+      chk.checked = Boolean(manualHoliday);
+      nameInp.value = manualHoliday ? manualHoliday.name : "";
+      toggleDayModalHolidayFields();
+
+      document.getElementById("dayModalSpecialEvent").value = appState.specialDayEvents?.[dateStr] || "";
+      openModal("dayManageModal");
+    }
+
+    function toggleDayModalHolidayFields() {
+      const checked = document.getElementById("dayModalIsHoliday").checked;
+      document.getElementById("dayModalHolidayInputRow").classList.toggle("hidden", !checked);
+    }
+
+    function saveDayManageModal() {
+      if (!activeDayModalDate) return;
+      const dateStr = activeDayModalDate;
+      const isHol = document.getElementById("dayModalIsHoliday").checked;
+      const holName = document.getElementById("dayModalHolidayName").value.trim() || "휴무";
+      const specialEv = document.getElementById("dayModalSpecialEvent").value.trim();
+
+      commitChange((state) => {
+        state.holidays = (state.holidays || []).filter(h => h.date !== dateStr);
+        if (isHol) {
+          state.holidays.push({ date: dateStr, name: holName });
+        }
+
+        if (!state.specialDayEvents) state.specialDayEvents = {};
+        if (specialEv) state.specialDayEvents[dateStr] = specialEv;
+        else delete state.specialDayEvents[dateStr];
+      });
+
+      closeModal("dayManageModal");
+      showToast(`${dateStr} 일정이 저장되었습니다.`);
+    }
+
+    function shiftWeek(delta) {
+      currentWeekMonday = new Date(
+        currentWeekMonday.getFullYear(),
+        currentWeekMonday.getMonth(),
+        currentWeekMonday.getDate() + delta * 7
+      );
+      renderAll();
+    }
+
+    function goTodayWeek() {
+      currentWeekMonday = getMondayOfDate(new Date());
+      renderAll();
+    }
+
+    function onChangeActiveViewScope(scope) {
+      const wKey = formatDateStr(currentWeekMonday);
+      const mKey = getMonthKey(wKey);
+      const tKey = appState.activeTerm || "sem2";
+      const baseGrid = appState.termGrids?.[tKey] || appState.semesterGrid;
+
+      if (scope === "week" && !appState.weekGrids[wKey]) {
+        commitChange((state) => {
+          state.weekGrids[wKey] = cloneState(state.monthGrids[mKey] || baseGrid);
+        });
+        showToast("이번 주 전용 [주간 변동 시간표]가 생성되었습니다.");
+      } else if (scope === "month" && !appState.monthGrids[mKey]) {
+        commitChange((state) => {
+          state.monthGrids[mKey] = cloneState(baseGrid);
+        });
+        showToast("이번 달 전용 [월간 변동 시간표]가 생성되었습니다.");
+      } else if (scope === "semester") {
+        showToast("현재 학기/방학 기본 시간표는 하위 커스텀이 없을 때 자동 적용됩니다.");
+      }
+    }
+
+    function copyTemplate(fromScope, toScope) {
+      const wKey = formatDateStr(currentWeekMonday);
+      const mKey = getMonthKey(wKey);
+      const tKey = appState.activeTerm || "sem2";
+      commitChange((state) => {
+        const source = cloneState(state.termGrids?.[tKey] || state.semesterGrid);
+        if (toScope === "month") state.monthGrids[mKey] = source;
+        if (toScope === "week") state.weekGrids[wKey] = source;
+      });
+      closeModal("templateCopyModal");
+      showToast(`기본 시간표가 ${toScope === "month" ? "월간" : "주간"} 시간표로 복사되었습니다.`);
+    }
+
+    function clearCurrentCustomTemplate() {
+      const wKey = formatDateStr(currentWeekMonday);
+      const mKey = getMonthKey(wKey);
+      commitChange((state) => {
+        delete state.weekGrids[wKey];
+        delete state.monthGrids[mKey];
+      });
+      closeModal("templateCopyModal");
+      showToast("커스텀 템플릿이 삭제되어 학기 기본 시간표로 복귀했습니다.");
+    }
+
+    /*************************************************************************
+     * 9. 과목 및 3단 계층(대·중·소단원) 목차 일괄 등록/관리 모달 로직
+     *************************************************************************/
+    function openSubjectsModal() {
+      if (!selectedSubjectIdForModal && appState.subjects.length > 0) {
+        selectedSubjectIdForModal = appState.subjects[0].id;
+      }
+      renderSubjectsModal();
+      openModal("subjectsModal");
+    }
+
+    function renderSubjectsModal() {
+      const listContainer = document.getElementById("subjectListContainer");
+      const counts = computeCumulativeSubjectHours();
+
+      listContainer.innerHTML = appState.subjects.map(sub => {
+        const isSelected = sub.id === selectedSubjectIdForModal;
+        return `
+          <div onclick="selectSubjectInModal('${sub.id}')"
+            class="p-2.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${isSelected ? "ring-2 ring-blue-500 theme-card" : "theme-sub theme-border hover:opacity-85"}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${sub.color};"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(sub.name)}</div>
+                <div class="text-[10px] theme-muted">${escapeHtml(sub.room || "교실 미지정")} · 누적 ${counts[sub.id] || 0}차시</div>
+              </div>
+            </div>
+            <span class="text-[11px] theme-muted">${(sub.syllabus || []).length}단원</span>
+          </div>
+        `;
+      }).join("");
+
+      const detailPane = document.getElementById("subjectDetailPane");
+      const subj = getSubjectById(selectedSubjectIdForModal);
+      if (!subj) {
+        detailPane.innerHTML = `<p class="text-xs theme-muted py-10 text-center">좌측에서 과목을 선택하거나 새로 추가해 주세요.</p>`;
+        return;
+      }
+
+      detailPane.innerHTML = `
+        <div class="p-3 rounded-xl theme-sub border theme-border space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">과목 기본 정보 수정</span>
+            <button onclick="deleteSubject('${subj.id}')" class="text-[11px] font-semibold text-rose-500 hover:underline">과목 삭제</button>
+          </div>
+          <div class="grid grid-cols-12 gap-2">
+            <input type="text" id="editSubName" value="${escapeHtml(subj.name)}" class="col-span-5 px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs font-bold" />
+            <input type="text" id="editSubRoom" value="${escapeHtml(subj.room || "")}" placeholder="이동 교실" class="col-span-4 px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs" />
+            <input type="color" id="editSubColor" value="${subj.color}" class="col-span-3 w-full h-8 rounded cursor-pointer border-0 bg-transparent" />
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="editSubMemo" value="${escapeHtml(subj.memo || "")}" placeholder="과목 상시 메모 (예: 부교재 지참)" class="flex-1 px-2.5 py-1.5 rounded-lg border theme-border theme-card text-xs" />
+            <button onclick="updateSubjectInfo('${subj.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background-color: var(--accent);">저장</button>
+          </div>
+        </div>
+
+        <!-- 3단 계층(대·중·소) 목차 일괄 등록 -->
+        <div class="p-3 rounded-xl border theme-border space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold">3단 계층 목차 일괄 등록 (대단원 > 중단원 > 소단원)</label>
+          </div>
+          <p class="text-[11px] theme-muted leading-relaxed">
+            한 줄에 하나씩 <strong>대단원 &gt; 중단원 &gt; 소단원</strong> 형식으로 입력하면 계층 트리로 일괄 추가됩니다.
+          </p>
+          <textarea id="bulkSyllabusInput" rows="3"
+            placeholder="예시:&#10;Ⅰ. 다항식 > 1. 다항식의 연산 > 다항식의 덧셈과 뺄셈&#10;Ⅰ. 다항식 > 2. 나머지정리 > 인수분해 공식"
+            class="w-full px-2.5 py-2 rounded-xl border theme-border theme-card text-xs font-mono"></textarea>
+          <div class="flex justify-end">
+            <button onclick="bulkAddSyllabus('${subj.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background-color: var(--accent);">
+              + 목차 일괄 추가
+            </button>
+          </div>
+        </div>
+
+        <!-- 등록된 단원 트리 및 상태 토글 -->
+        <div class="space-y-1.5 max-h-[220px] overflow-y-auto pr-1">
+          ${(subj.syllabus || []).length === 0
+            ? `<p class="text-xs theme-muted text-center py-4">아직 등록된 단원 목차가 없습니다.</p>`
+            : (subj.syllabus || []).map(u => `
+              <div class="p-2 rounded-xl border theme-border theme-card flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="text-[10px] theme-muted truncate">${escapeHtml([u.major, u.mid].filter(Boolean).join(" > "))}</div>
+                  <div class="font-semibold truncate">${escapeHtml(u.minor || u.mid || u.major)}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <select onchange="changeUnitStatus('${subj.id}', '${u.id}', this.value)"
+                    class="px-2 py-1 rounded-lg border theme-border theme-sub text-[11px] font-semibold">
+                    <option value="none" ${u.status === "none" ? "selected" : ""}>⬜ 미진행</option>
+                    <option value="in_progress" ${u.status === "in_progress" ? "selected" : ""}>📖 학습 중</option>
+                    <option value="completed" ${u.status === "completed" ? "selected" : ""}>✅ 완료</option>
+                  </select>
+                  <button onclick="deleteSyllabusUnit('${subj.id}', '${u.id}')" class="px-1.5 py-1 text-rose-500 hover:bg-rose-500/10 rounded">✕</button>
+                </div>
+              </div>
+            `).join("")}
+        </div>
+      `;
+    }
+
+    function selectSubjectInModal(id) {
+      selectedSubjectIdForModal = id;
+      renderSubjectsModal();
+    }
+
+    function addSubject() {
+      const name = document.getElementById("newSubName").value.trim();
+      const room = document.getElementById("newSubRoom").value.trim();
+      const color = document.getElementById("newSubColor").value;
+      if (!name) {
+        showToast("과목명을 입력해 주세요.");
+        return;
+      }
+      const newId = "sub_" + Date.now();
+      commitChange((state) => {
+        state.subjects.push({ id: newId, name, room, color, memo: "", syllabus: [] });
+      });
+      document.getElementById("newSubName").value = "";
+      document.getElementById("newSubRoom").value = "";
+      selectedSubjectIdForModal = newId;
+      renderSubjectsModal();
+      showToast(`'${name}' 과목이 추가되었습니다.`);
+    }
+
+    function updateSubjectInfo(subId) {
+      const name = document.getElementById("editSubName").value.trim();
+      const room = document.getElementById("editSubRoom").value.trim();
+      const color = document.getElementById("editSubColor").value;
+      const memo = document.getElementById("editSubMemo").value.trim();
+      if (!name) return;
+
+      commitChange((state) => {
+        const sub = state.subjects.find(s => s.id === subId);
+        if (sub) {
+          sub.name = name;
+          sub.room = room;
+          sub.color = color;
+          sub.memo = memo;
+        }
+      });
+      renderSubjectsModal();
+      showToast("과목 정보가 수정되었습니다.");
+    }
+
+    function deleteSubject(subId) {
+      commitChange((state) => {
+        state.subjects = state.subjects.filter(s => s.id !== subId);
+      });
+      selectedSubjectIdForModal = appState.subjects[0]?.id || null;
+      renderSubjectsModal();
+      showToast("과목이 삭제되었습니다.");
+    }
+
+    function bulkAddSyllabus(subId) {
+      const raw = document.getElementById("bulkSyllabusInput").value.trim();
+      if (!raw) return;
+
+      const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+      commitChange((state) => {
+        const sub = state.subjects.find(s => s.id === subId);
+        if (!sub) return;
+        if (!sub.syllabus) sub.syllabus = [];
+
+        lines.forEach((line, idx) => {
+          const parts = line.split(">").map(p => p.trim());
+          sub.syllabus.push({
+            id: `u_${Date.now()}_${idx}`,
+            major: parts[0] || "",
+            mid: parts[1] || "",
+            minor: parts[2] || parts[1] || parts[0] || "",
+            status: "none"
+          });
+        });
+      });
+
+      document.getElementById("bulkSyllabusInput").value = "";
+      renderSubjectsModal();
+      showToast(`${lines.length}개 단원 목차가 등록되었습니다.`);
+    }
+
+    function changeUnitStatus(subId, unitId, status) {
+      commitChange((state) => {
+        const sub = state.subjects.find(s => s.id === subId);
+        const unit = sub?.syllabus?.find(u => u.id === unitId);
+        if (unit) unit.status = status;
+      });
+      renderSubjectsModal();
+    }
+
+    function deleteSyllabusUnit(subId, unitId) {
+      commitChange((state) => {
+        const sub = state.subjects.find(s => s.id === subId);
+        if (sub && sub.syllabus) {
+          sub.syllabus = sub.syllabus.filter(u => u.id !== unitId);
+        }
+      });
+      renderSubjectsModal();
+    }
+
+    /*************************************************************************
+     * 10. 설정 모달 (점심 위치, 7/8교시, 시각, 휴무일) & 정기고사 D-Day 모달
+     *************************************************************************/
+    function openSettingsModal() {
+      document.getElementById("setMaxPeriods").value = String(appState.settings.maxPeriods || 7);
+      document.getElementById("setLunchAfter").value = String(appState.settings.lunchAfter || 4);
+      document.getElementById("setSemesterStart").value = appState.settings.semesterStart || "";
+
+      renderTermsEditor();
+      renderPeriodTimesEditor();
+      renderHolidayList();
+      openModal("settingsModal");
+    }
+
+    function renderTermsEditor() {
+      const container = document.getElementById("termsEditorGrid");
+      if (!container) return;
+      const terms = appState.terms || DEFAULT_TERMS;
+      container.innerHTML = Object.values(terms).map(t => `
+        <div class="p-2.5 rounded-xl theme-sub border theme-border space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold">${escapeHtml(t.name)}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${t.isVacation ? "bg-amber-500/20 text-amber-700" : "bg-blue-500/20 text-blue-700"} font-semibold">
+              ${t.isVacation ? "방학(자동휴무)" : "정규학기"}
+            </span>
+          </div>
+          <div class="flex items-center gap-1">
+            <input type="date" data-term-id="${t.id}" data-term-field="start" value="${t.start || ""}" class="w-full px-1.5 py-1 rounded border theme-border theme-card font-mono text-[11px]" />
+            <span>~</span>
+            <input type="date" data-term-id="${t.id}" data-term-field="end" value="${t.end || ""}" class="w-full px-1.5 py-1 rounded border theme-border theme-card font-mono text-[11px]" />
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderPeriodTimesEditor() {
+      const container = document.getElementById("periodTimesEditor");
+      const times = appState.settings.periodTimes;
+      const keys = [1, 2, 3, 4, "lunch", 5, 6, 7, 8];
+
+      container.innerHTML = keys.map(k => {
+        const label = k === "lunch" ? "🍱 점심시간" : `${k}교시`;
+        const t = times[k] || DEFAULT_PERIOD_TIMES[k];
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg theme-sub text-xs">
+            <span class="font-bold w-16">${label}</span>
+            <div class="flex items-center gap-1">
+              <input type="time" data-ptime-key="${k}" data-ptime-type="start" value="${t.start}" class="px-1.5 py-1 rounded border theme-border theme-card font-mono" />
+              <span>~</span>
+              <input type="time" data-ptime-key="${k}" data-ptime-type="end" value="${t.end}" class="px-1.5 py-1 rounded border theme-border theme-card font-mono" />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetDefaultPeriodTimes() {
+      appState.settings.periodTimes = JSON.parse(JSON.stringify(DEFAULT_PERIOD_TIMES));
+      renderPeriodTimesEditor();
+      showToast("기본 교시 시각으로 초기화되었습니다.");
+    }
+
+    function saveSettingsModal() {
+      const maxPeriods = Number(document.getElementById("setMaxPeriods").value);
+      const lunchAfter = Number(document.getElementById("setLunchAfter").value);
+      const semesterStart = document.getElementById("setSemesterStart").value;
+
+      const updatedTimes = { ...appState.settings.periodTimes };
+      document.querySelectorAll("[data-ptime-key]").forEach(inp => {
+        const k = inp.getAttribute("data-ptime-key");
+        const type = inp.getAttribute("data-ptime-type");
+        if (!updatedTimes[k]) updatedTimes[k] = { start: "08:00", end: "08:50" };
+        updatedTimes[k][type] = inp.value;
+      });
+
+      const updatedTerms = cloneState(appState.terms || DEFAULT_TERMS);
+      document.querySelectorAll("[data-term-id]").forEach(inp => {
+        const tid = inp.getAttribute("data-term-id");
+        const field = inp.getAttribute("data-term-field");
+        if (updatedTerms[tid]) updatedTerms[tid][field] = inp.value;
+      });
+
+      commitChange((state) => {
+        state.settings.maxPeriods = maxPeriods;
+        state.settings.lunchAfter = lunchAfter;
+        state.settings.semesterStart = semesterStart;
+        state.settings.periodTimes = updatedTimes;
+        state.terms = updatedTerms;
+      });
+
+      closeModal("settingsModal");
+      showToast("시간표 구조 및 학사 일정 설정이 저장되었습니다.");
+    }
+
+    function renderHolidayList() {
+      const container = document.getElementById("holidayListContainer");
+      const list = [...(appState.holidays || [])].sort((a, b) => a.date.localeCompare(b.date));
+      if (!list.length) {
+        container.innerHTML = `<span class="text-[11px] theme-muted">등록된 수동 휴무일이 없습니다. (토·일은 자동 휴무 처리)</span>`;
+        return;
+      }
+      container.innerHTML = list.map(h => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium theme-sub border theme-border">
+          <span>${h.date} (${escapeHtml(h.name)})</span>
+          <button onclick="removeHoliday('${h.date}')" class="text-rose-500 font-bold hover:opacity-75">✕</button>
+        </span>
+      `).join("");
+    }
+
+    function addHoliday() {
+      const date = document.getElementById("newHolidayDate").value;
+      const name = document.getElementById("newHolidayName").value.trim() || "휴무일";
+      if (!date) {
+        showToast("휴무일 날짜를 선택해 주세요.");
+        return;
+      }
+      commitChange((state) => {
+        state.holidays = (state.holidays || []).filter(h => h.date !== date);
+        state.holidays.push({ date, name });
+      });
+      document.getElementById("newHolidayName").value = "";
+      renderHolidayList();
+      showToast(`${date} (${name}) 휴무일이 추가되었습니다.`);
+    }
+
+    function removeHoliday(date) {
+      commitChange((state) => {
+        state.holidays = (state.holidays || []).filter(h => h.date !== date);
+      });
+      renderHolidayList();
+    }
+
+    function openExamModal() {
+      renderExamModalList();
+      openModal("examModal");
+    }
+
+    function renderExamModalList() {
+      const container = document.getElementById("examModalList");
+      const exams = [...(appState.exams || [])].sort((a, b) => a.date.localeCompare(b.date));
+      if (!exams.length) {
+        container.innerHTML = `<p class="text-xs theme-muted text-center py-4">등록된 정기고사 일정이 없습니다.</p>`;
+        return;
+      }
+      container.innerHTML = exams.map(ex => `
+        <div class="p-3 rounded-xl border theme-border theme-sub flex items-start justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold">${escapeHtml(ex.title)} <span class="font-normal theme-muted">(${ex.date})</span></div>
+            <p class="text-[11px] theme-muted mt-1">${escapeHtml(ex.scope || "시험범위 미입력")}</p>
+          </div>
+          <button onclick="deleteExamEvent('${ex.id}')" class="text-xs text-rose-500 font-bold px-2 py-1 hover:bg-rose-500/10 rounded">삭제</button>
+        </div>
+      `).join("");
+    }
+
+    function addExamEvent() {
+      const title = document.getElementById("examTitleInput").value.trim();
+      const date = document.getElementById("examDateInput").value;
+      const endDate = document.getElementById("examEndDateInput").value || date;
+      const scope = document.getElementById("examScopeInput").value.trim();
+      if (!title || !date) {
+        showToast("시험명과 시작일을 모두 입력해 주세요.");
+        return;
+      }
+      commitChange((state) => {
+        if (!state.exams) state.exams = [];
+        state.exams.push({ id: "ex_" + Date.now(), title, date, endDate, scope });
+      });
+      document.getElementById("examTitleInput").value = "";
+      document.getElementById("examEndDateInput").value = "";
+      document.getElementById("examScopeInput").value = "";
+      renderExamModalList();
+      showToast("시험 일정이 등록되었습니다.");
+    }
+
+    function deleteExamEvent(id) {
+      commitChange((state) => {
+        state.exams = (state.exams || []).filter(e => e.id !== id);
+      });
+      renderExamModalList();
+    }
+
+    /*************************************************************************
+     * 11. 토글, 테마, 방 ID 변경, JSON 백업/복원 & 나이스(NEIS) API 연동
+     *************************************************************************/
+    function toggleShowTimes() {
+      commitChange((state) => {
+        state.settings.showTimes = !state.settings.showTimes;
+      });
+    }
+
+    function toggleShowLunch() {
+      commitChange((state) => {
+        state.settings.showLunchMenu = state.settings.showLunchMenu === false ? true : false;
+      });
+    }
+
+    function toggleAllMemos() {
+      commitChange((state) => {
+        state.settings.showAllMemos = !state.settings.showAllMemos;
+      });
+    }
+
+    // 운암고등학교 표준학교코드 조회 (나이스 개방 API)
+    async function resolveUnamHighSchoolCode() {
+      if (UNAMG0_NEIS.SD_SCHUL_CODE) return UNAMG0_NEIS.SD_SCHUL_CODE;
+      const url = `https://open.neis.go.kr/hub/schoolInfo?Type=json&ATPT_OFCDC_SC_CODE=${UNAMG0_NEIS.ATPT_OFCDC_SC_CODE}&SCHUL_NM=${encodeURIComponent(UNAMG0_NEIS.SCHUL_NM)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const rows = data?.schoolInfo?.[1]?.row || [];
+      const osanSchool = rows.find(r => (r.ORG_RDNMA || "").includes("오산")) || rows[0];
+      if (!osanSchool) throw new Error("운암고등학교 정보를 찾을 수 없습니다.");
+      UNAMG0_NEIS.SD_SCHUL_CODE = osanSchool.SD_SCHUL_CODE;
+      return UNAMG0_NEIS.SD_SCHUL_CODE;
+    }
+
+    // 이번 주(월~금) 운암고 급식 식단 자동 불러오기
+    async function fetchNeisWeeklyMeals() {
+      const btn = document.getElementById("btnFetchMeals");
+      if (btn) btn.textContent = "⏳ 불러오는 중...";
+      try {
+        const schulCode = await resolveUnamHighSchoolCode();
+        const monStr = formatDateStr(currentWeekMonday).replace(/-/g, "");
+        const friDate = new Date(currentWeekMonday.getFullYear(), currentWeekMonday.getMonth(), currentWeekMonday.getDate() + 4);
+        const friStr = formatDateStr(friDate).replace(/-/g, "");
+
+        const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=${UNAMG0_NEIS.ATPT_OFCDC_SC_CODE}&SD_SCHUL_CODE=${schulCode}&MLSV_FROM_YMD=${monStr}&MLSV_TO_YMD=${friStr}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const rows = data?.mealServiceDietInfo?.[1]?.row || [];
+
+        if (!rows.length) {
+          showToast("해당 주간에 등록된 나이스 급식 데이터가 없습니다.");
+          return;
+        }
+
+        commitChange((state) => {
+          if (!state.lunchMenus) state.lunchMenus = {};
+          state.settings.showLunchMenu = true;
+          rows.forEach(r => {
+            if (r.MMEAL_SC_NM === "중식" && r.MLSV_YMD && r.DDISH_NM) {
+              const iso = `${r.MLSV_YMD.slice(0, 4)}-${r.MLSV_YMD.slice(4, 6)}-${r.MLSV_YMD.slice(6, 8)}`;
+              // 알레르기 번호(1.2.5. 등) 및 <br/> 태그 정리
+              const cleanMenu = r.DDISH_NM
+                .replace(/<br\s*\/?>/gi, ", ")
+                .replace(/\([0-9.]+\)/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+              state.lunchMenus[iso] = cleanMenu;
+            }
+          });
+        });
+        showToast("운암고 이번 주 급식 식단을 불러왔습니다!");
+      } catch (err) {
+        console.warn("나이스 급식 조회 실패:", err);
+        showToast("급식 정보를 가져오지 못했습니다. (방학/주말이거나 네트워크 제한)");
+      } finally {
+        if (btn) btn.innerHTML = `<span>🍱 급식 불러오기</span>`;
+      }
+    }
+
+    // 운암고 나이스 학사일정(개교기념일, 공휴일, 시험일 등) 불러오기
+    async function fetchNeisAcademicEvents() {
+      showToast("운암고 학사일정을 조회하는 중...");
+      try {
+        const schulCode = await resolveUnamHighSchoolCode();
+        const year = currentWeekMonday.getFullYear();
+        const url = `https://open.neis.go.kr/hub/SchoolSchedule?Type=json&pSize=300&ATPT_OFCDC_SC_CODE=${UNAMG0_NEIS.ATPT_OFCDC_SC_CODE}&SD_SCHUL_CODE=${schulCode}&AA_FROM_YMD=${year}0301&AA_TO_YMD=${year + 1}0228`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const rows = data?.SchoolSchedule?.[1]?.row || [];
+
+        if (!rows.length) {
+          showToast("조회된 나이스 학사일정이 없습니다.");
+          return;
+        }
+
+        let addedCount = 0;
+        commitChange((state) => {
+          if (!state.holidays) state.holidays = [];
+          if (!state.specialDayEvents) state.specialDayEvents = {};
+
+          rows.forEach(r => {
+            if (!r.AA_YMD || !r.EVENT_NM) return;
+            const iso = `${r.AA_YMD.slice(0, 4)}-${r.AA_YMD.slice(4, 6)}-${r.AA_YMD.slice(6, 8)}`;
+            const evName = r.EVENT_NM.trim();
+            if (r.SBTR_DD_SC_NM === "공휴일" || r.SBTR_DD_SC_NM === "휴업일") {
+              if (!state.holidays.some(h => h.date === iso)) {
+                state.holidays.push({ date: iso, name: evName });
+                addedCount++;
+              }
+            } else if (evName.includes("모의고사") || evName.includes("전국연합") || evName.includes("지필")) {
+              state.specialDayEvents[iso] = evName;
+              addedCount++;
+            }
+          });
+        });
+
+        renderHolidayList();
+        showToast(`운암고 학사일정 ${addedCount}건이 반영되었습니다!`);
+      } catch (err) {
+        console.warn("나이스 학사일정 조회 실패:", err);
+        showToast("나이스 학사일정을 불러오지 못했습니다.");
+      }
+    }
+
+    // 대한민국 주요 법정 공휴일 일괄 추가
+    function addKoreanPublicHolidays() {
+      const y = currentWeekMonday.getFullYear();
+      const fixedHolidays = [
+        { date: `${y}-01-01`, name: "신정" },
+        { date: `${y}-03-01`, name: "삼일절" },
+        { date: `${y}-05-05`, name: "어린이날" },
+        { date: `${y}-06-06`, name: "현충일" },
+        { date: `${y}-08-15`, name: "광복절" },
+        { date: `${y}-10-03`, name: "개천절" },
+        { date: `${y}-10-09`, name: "한글날" },
+        { date: `${y}-12-25`, name: "크리스마스" }
+      ];
+
+      commitChange((state) => {
+        if (!state.holidays) state.holidays = [];
+        fixedHolidays.forEach(fh => {
+          if (!state.holidays.some(h => h.date === fh.date)) {
+            state.holidays.push(fh);
+          }
+        });
+      });
+      renderHolidayList();
+      showToast(`${y}년 법정 공휴일이 일괄 추가되었습니다.`);
+    }
+
+    /*************************************************************************
+     * 11. 토글, 테마, 방 ID 변경, JSON 백업/복원 유틸리티
+     *************************************************************************/
+    function setTheme(themeName) {
+      commitChange((state) => {
+        state.theme = themeName;
+      });
+    }
+
+    function openRoomModal() {
+      document.getElementById("roomIdInput").value = roomId;
+      openModal("roomModal");
+    }
+
+    function applyRoomId() {
+      const val = document.getElementById("roomIdInput").value.trim();
+      if (!val) {
+        showToast("방 ID를 입력해 주세요.");
+        return;
+      }
+      connectRoom(val);
+      closeModal("roomModal");
+      showToast(`방 ID [${val}]에 연결합니다.`);
+    }
+
+    function openTemplateCopyModal() {
+      openModal("templateCopyModal");
+    }
+
+    function openBackupModal() {
+      document.getElementById("restoreJsonArea").value = "";
+      openModal("backupModal");
+    }
+
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `스마트시간표_백업_${formatDateStr(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON 백업 파일이 다운로드되었습니다.");
+    }
+
+    function copyJsonToClipboard() {
+      const ta = document.getElementById("restoreJsonArea");
+      ta.value = JSON.stringify(appState, null, 2);
+      ta.select();
+      document.execCommand("copy");
+      showToast("전체 시간표 JSON 데이터가 클립보드에 복사되었습니다.");
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("restoreJsonArea").value = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreFromTextarea() {
+      const raw = document.getElementById("restoreJsonArea").value.trim();
+      if (!raw) {
+        showToast("복원할 JSON 데이터를 입력해 주세요.");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.subjects || !parsed.semesterGrid) {
+          throw new Error("유효하지 않은 시간표 파일 구조입니다.");
+        }
+        commitChange(() => {
+          appState = mergeWithDefaults(parsed);
+        });
+        closeModal("backupModal");
+        showToast("시간표 데이터가 성공적으로 복원되었습니다!");
+      } catch (err) {
+        showToast("복원 실패: 올바른 JSON 형식이 아닙니다.");
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg transition transform translate-y-0 opacity-100";
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 키보드 단축키 (Ctrl+Z / Ctrl+Y)
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+        if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+        e.preventDefault();
+        undo();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
+        if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+        e.preventDefault();
+        redo();
+      }
+    });
+
+    /*************************************************************************
+     * 12. 앱 부트스트랩 (Window Onload)
+     *************************************************************************/
+    window.onload = function () {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState = mergeWithDefaults(JSON.parse(saved));
+        }
+      } catch (e) {
+        console.warn("로컬 캐시 로드 실패, 기본값 사용:", e);
+      }
+
+      renderAll();
+      initFirebase();
+      setInterval(updateLiveClockUI, 1000);
+    };
+  </script>
+</body>
+</html>
